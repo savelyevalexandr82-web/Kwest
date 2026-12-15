@@ -62,11 +62,21 @@ function page(body, cls = '') {
   const m = $('main')
   m.className = 'page ' + cls
   m.innerHTML = `<header><button class="logo" data-a="${S.name ? 'map' : 'home'}"><b>♞</b> ${TITLE}</button><div class="top">${S.name ? `<span class="pill">${star}${totalStars()}</span>` : ''}${btn('audio', S.sound ? '🔔' : '🔕', 'icon')}</div></header>${body}<footer><span>${AUTHOR} · ${SCHOOL}</span>${S.name ? btn('profile', 'Профиль') : ''}</footer>${canStore ? '' : '<p class="warn">Прогресс не сохраняется: браузер запретил хранилище.</p>'}`
-  if (host.getBoundingClientRect().top < 0) host.scrollIntoView()
+  // На сайте (Тильда) сверху может висеть фиксированное меню: прокручиваем так, чтобы оно не закрывало игру
+  const top = host.getBoundingClientRect().top, bar = fixedTop()
+  if (top < bar) scrollBy(0, top - bar)
   holdHeight()
 }
 // В одной колонке (телефон) карточка с текстом не уменьшается до конца задания: страница не укорачивается,
 // и браузер не подтягивает прокрутку — доска не прыгает, сколько бы текста ни было.
+function fixedTop() {
+  let b = 0
+  for (const x of [0.25, 0.5, 0.75]) for (let el = document.elementFromPoint(innerWidth * x, 2); el && el !== document.body && el !== host; el = el.parentElement) {
+    const p = getComputedStyle(el).position
+    if (p === 'fixed' || p === 'sticky') { const r = el.getBoundingClientRect(); if (r.top <= 2 && r.bottom < innerHeight / 3) b = Math.max(b, r.bottom); break }
+  }
+  return b
+}
 let cardRO = null
 function holdHeight() {
   cardRO?.disconnect(); cardRO = null

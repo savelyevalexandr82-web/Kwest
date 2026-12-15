@@ -16,13 +16,14 @@ subprocess.run([str(R / 'node_modules/.bin/esbuild'), str(S / 'main.js'), '--bun
                 '--loader:.css=text', '--loader:.mp3=dataurl', '--loader:.gz=binary', '--outfile=' + str(D / 'app.min.js')], check=True)
 js = (D / 'app.min.js').read_text().replace('</script', '<\\/script')
 lic = ('/* Тайна 64 клеток. GPL-3.0-or-later (с AGPL-3.0-or-later частями). Chessground 10.5.0 (GPL-3.0-or-later), chess.js 1.4.0 (BSD-2), '
-       'фигуры Cburnett (CC BY-SA 3.0), звуки lila (AGPL-3.0-or-later), шрифт Oswald (OFL), задачи Lichess (CC0), Stockfish (GPL-3.0). Исходники: https://github.com/savelyevalexandr82-web/kwest */')
+       'фигуры Cburnett (CC BY-SA 3.0), звуки lila (AGPL-3.0-or-later), шрифт Oswald (OFL), задачи Lichess (CC0), Stockfish (GPL-3.0). Исходники: https://github.com/savelyevalexandr82-web/Kwest */')
 stub = '<div style="padding:25px;background:#10213d;color:white;font:18px Arial">Тайна 64 клеток · Нулевая минута<br>Для запуска откройте страницу в браузере с JavaScript.</div><div id="zero64"></div>'
 (D / 'Minute.html').write_text('<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Нулевая минута • Тайна 64 клеток</title><body style="margin:0">'
                                + stub + '<script>' + lic + js + '</script></body></html>')
 payload = base64.b64encode(gzip.compress((lic + js).encode(), 9, mtime=0)).decode()
 (D / 'Minute-T123.txt').write_text(stub + '<script>' + lic + '(async()=>{let h=document.getElementById("zero64");try{let src=Uint8Array.from(atob("' + payload
                                    + '"),x=>x.charCodeAt(0)),s=document.createElement("script");s.textContent=await new Response(new Blob([src]).stream().pipeThrough(new DecompressionStream("gzip"))).text();h.after(s)}catch(e){h.previousElementSibling.textContent="Для запуска обновите браузер или откройте файл Minute.html."}})()</script>')
+(D / 'kwest.js').write_text(lic + '\n' + (D / 'app.min.js').read_text())  # для блока Тильды через jsDelivr
 (D / 'app.min.js').unlink()
-for f in ['Minute.html', 'Minute-T123.txt']:
+for f in ['Minute.html', 'Minute-T123.txt', 'kwest.js']:
     print(f, round((D / f).stat().st_size / 1024), 'КБ')

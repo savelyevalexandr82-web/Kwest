@@ -1,5 +1,6 @@
+:host{all:initial;display:block}
 *{box-sizing:border-box}
-.app{--a:#76ffdc;--y:#ffcb5c;--r:#ff5a4e;--bg:#0b1528;--card:#13213c;--line:#30476b;position:relative;overflow:hidden;color:#f3f8ff;background:radial-gradient(ellipse at 70% 0,#223859,transparent 58%),radial-gradient(ellipse at 0 100%,#1a3a4a,transparent 50%),var(--bg);font:500 16px/1.5 Arial,sans-serif;min-height:100vh;padding:18px}
+.app{text-align:left;-webkit-text-size-adjust:100%;text-size-adjust:100%;--a:#76ffdc;--y:#ffcb5c;--r:#ff5a4e;--bg:#0b1528;--card:#13213c;--line:#30476b;position:relative;overflow:hidden;color:#f3f8ff;background:radial-gradient(ellipse at 70% 0,#223859,transparent 58%),radial-gradient(ellipse at 0 100%,#1a3a4a,transparent 50%),var(--bg);font:500 16px/1.5 Arial,sans-serif;min-height:100vh;padding:18px}
 main{max-width:1120px;margin:auto;position:relative;z-index:1}
 .page{animation:fade .45s ease}
 @keyframes fade{from{opacity:0}to{opacity:1}}
