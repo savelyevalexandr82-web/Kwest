@@ -1,0 +1,81 @@
+// Звуки и эффекты. Звуки ходов — стандартный набор Lichess (lila, AGPLv3+, автор Enigmahack),
+// как в шахматном тренере и курсе ловушек. Колокольчики и мелодии синтезируются.
+import Move from './sound/Move.mp3'
+import Capture from './sound/Capture.mp3'
+import Notify from './sound/GenericNotify.mp3'
+import Err from './sound/Error.mp3'
+import Ok from './sound/Confirmation.mp3'
+import Select from './sound/Select.mp3'
+let ctx, on = true
+export const sound = v => (on = v)
+const clips = {}
+function clip(url, vol = 0.7) {
+  if (!on) return
+  try { const a = (clips[url] ??= new Audio(url)).cloneNode(); a.volume = vol; a.play().catch(() => {}) } catch {}
+}
+
+function tone(f, t, len = 0.3, type = 'triangle', vol = 0.08) {
+  const o = ctx.createOscillator(), g = ctx.createGain()
+  o.type = type; o.frequency.value = f
+  o.connect(g); g.connect(ctx.destination)
+  g.gain.setValueAtTime(vol, t)
+  g.gain.exponentialRampToValueAtTime(0.0008, t + len)
+  o.start(t); o.stop(t + len + 0.02)
+}
+function play(notes, step = 0.12, type, len) {
+  if (!on) return
+  try {
+    ctx ??= new AudioContext(); ctx.resume()
+    const t = ctx.currentTime
+    notes.forEach((f, i) => f && tone(f, t + i * step, len, type))
+  } catch {}
+}
+// колокольчик: основной тон + обертон
+const bell = (f, t) => { tone(f, t, 0.9, 'sine', 0.07); tone(f * 2.76, t, 0.4, 'sine', 0.02) }
+
+export const sfx = {
+  tap: () => clip(Select, 0.5),
+  move: () => clip(Move),
+  capture: () => clip(Capture),
+  check: () => clip(Move),
+  end: () => clip(Notify),
+  wrong: () => clip(Err),
+  ok: () => clip(Ok),
+  star: () => { clip(Ok); play([1175, 1568], 0.08, 'sine', 0.4) },
+  win: () => { if (!on) return; try { ctx ??= new AudioContext(); ctx.resume(); const t = ctx.currentTime;[659, 659, 659, 0, 659, 659, 659, 0, 659, 784, 523, 587, 659].forEach((f, i) => f && bell(f, t + i * 0.16)) } catch {} },
+  bells: () => { if (!on) return; try { ctx ??= new AudioContext(); ctx.resume(); const t = ctx.currentTime;[1047, 1319, 1568, 2093].forEach((f, i) => bell(f, t + i * 0.11)) } catch {} },
+  chime: n => { if (!on) return; try { ctx ??= new AudioContext(); ctx.resume(); const t = ctx.currentTime; for (let i = 0; i < n; i++) bell(392, t + i * 0.7) } catch {} },
+  type: () => play([900 + Math.random() * 200], 0.02, 'sine', 0.03)
+}
+
+// Фейерверк на canvas поверх контейнера
+export function fireworks(host, seconds = 3) {
+  const c = document.createElement('canvas'), a = c.getContext('2d')
+  c.className = 'fw'
+  host.append(c)
+  const W = (c.width = host.clientWidth), H = (c.height = host.clientHeight)
+  const parts = [], colors = ['#ffcb5c', '#ff5a4e', '#7df9e4', '#ff8ad8', '#9dff7a', '#fff']
+  let t0 = performance.now(), last = 0
+  function burst() {
+    const x = W * (0.15 + Math.random() * 0.7), y = H * (0.12 + Math.random() * 0.35), col = colors[Math.random() * colors.length | 0]
+    for (let i = 0; i < 46; i++) {
+      const ang = (i / 46) * Math.PI * 2, sp = 1.5 + Math.random() * 3.2
+      parts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1, col })
+    }
+  }
+  function frame(now) {
+    const el = (now - t0) / 1000
+    if (el < seconds && now - last > 380) { burst(); last = now }
+    a.clearRect(0, 0, W, H)
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.vx *= 0.985; p.life -= 0.012
+      if (p.life > 0) { a.globalAlpha = p.life; a.fillStyle = p.col; a.fillRect(p.x, p.y, 3, 3) }
+    }
+    if (el < seconds + 2) requestAnimationFrame(frame); else c.remove()
+  }
+  requestAnimationFrame(frame)
+}
+
+export function snow(el, n = 44) {
+  el.innerHTML = Array.from({ length: n }, (_, j) => `<i style="left:${(j * j * 17 + j * 39 + 12) % 103}%;width:${2 + j % 4}px;height:${2 + j % 4}px;animation-delay:-${((j * 2.35 + j * j * 0.53) % 7).toFixed(2)}s;animation-duration:${6 + j % 5}s"></i>`).join('')
+}
