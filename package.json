@@ -1,7 +1,6 @@
 {
   "dependencies": {
     "@lichess-org/chessground": "^10.5.0",
-    "@sparticuz/chromium": "^158.0.1",
     "chess.js": "^1.4.0",
     "esbuild": "^0.28.2"
   }
