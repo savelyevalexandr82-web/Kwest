@@ -100,10 +100,12 @@ textarea{min-height:70px;resize:vertical}
 
 /* задания */
 .layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
-.boardcol{width:min(100%,600px,calc(100vh - 120px));min-width:min(100%,280px);margin:0 auto}
+.boardcol{width:min(100%,600px,calc(100vh - 120px));width:min(100%,600px,calc(100svh - 120px));min-width:min(100%,280px);margin:0 auto}
 @media (min-width:760px) and (orientation:landscape),(min-width:1200px){
- .layout{grid-template-columns:minmax(0,min(600px,calc(100vh - 150px),58%)) minmax(300px,1fr);gap:20px 28px}
- .boardcol{width:100%;margin:0}
+ .layout{grid-template-columns:minmax(0,min(600px,calc(100vh - 150px),58%)) minmax(300px,1fr);grid-template-columns:minmax(0,min(600px,calc(100svh - 150px),58%)) minmax(300px,1fr);gap:20px 28px;align-items:stretch}
+ .boardcol{width:100%;margin:0;align-self:start}
+ /* как в курсе: высоту ряда задаёт доска, текст прокручивается внутри карточки и ничего не сдвигает */
+ .taskcard{contain:size;overflow:auto;scrollbar-width:thin;min-height:360px}
 }
 @media (pointer:coarse){.frame{touch-action:none}.overlay button:hover{background:transparent}}
 .frame{position:relative;aspect-ratio:1;border:7px solid #3a5582;border-radius:14px;background:#3a5582;box-shadow:0 10px 40px #0008}
@@ -130,7 +132,7 @@ textarea{min-height:70px;resize:vertical}
 .dots i.boss{background:#5e3a3a}
 .dots i.past{background:var(--a)}
 .dots i.cur{background:var(--y);width:26px}
-#feedback{min-height:24px;margin:8px 0;font-weight:bold}
+#feedback{min-height:48px;margin:8px 0;font-weight:bold}
 #feedback.ok{color:var(--a)}
 #feedback.warn{color:#ffb4a8}
 .choices{display:grid;gap:8px;margin-top:8px}

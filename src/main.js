@@ -63,6 +63,21 @@ function page(body, cls = '') {
   m.className = 'page ' + cls
   m.innerHTML = `<header><button class="logo" data-a="${S.name ? 'map' : 'home'}"><b>♞</b> ${TITLE}</button><div class="top">${S.name ? `<span class="pill">${star}${totalStars()}</span>` : ''}${btn('audio', S.sound ? '🔔' : '🔕', 'icon')}</div></header>${body}<footer><span>${AUTHOR} · ${SCHOOL}</span>${S.name ? btn('profile', 'Профиль') : ''}</footer>${canStore ? '' : '<p class="warn">Прогресс не сохраняется: браузер запретил хранилище.</p>'}`
   if (host.getBoundingClientRect().top < 0) host.scrollIntoView()
+  holdHeight()
+}
+// В одной колонке (телефон) карточка с текстом не уменьшается до конца задания: страница не укорачивается,
+// и браузер не подтягивает прокрутку — доска не прыгает, сколько бы текста ни было.
+let cardRO = null
+function holdHeight() {
+  cardRO?.disconnect(); cardRO = null
+  const card = $('.taskcard'), lay = $('.layout')
+  if (!card || !('ResizeObserver' in window)) return
+  cardRO = new ResizeObserver(() => {
+    if (getComputedStyle(lay).gridTemplateColumns.split(' ').length > 1) { card.style.minHeight = ''; return }
+    const h = card.offsetHeight
+    if (h > (parseFloat(card.style.minHeight) || 0)) card.style.minHeight = h + 'px'
+  })
+  cardRO.observe(card)
 }
 function pop(html, close = 'Закрыть') {
   const d = $('dialog')
