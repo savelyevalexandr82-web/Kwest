@@ -58,7 +58,7 @@ const later = (f, ms) => { const e = epoch; timers.push(setTimeout(() => e === e
 
 function page(body, cls = '') {
   epoch++; timers.forEach(clearTimeout); timers = []
-  api?.destroy(); api = null
+  api?._ro?.disconnect(); api?.destroy(); api = null
   const m = $('main')
   m.className = 'page ' + cls
   m.innerHTML = `<header><button class="logo" data-a="${S.name ? 'map' : 'home'}"><b>♞</b> ${TITLE}</button><div class="top">${S.name ? `<span class="pill">${star}${totalStars()}</span>` : ''}${btn('audio', S.sound ? '🔔' : '🔕', 'icon')}</div></header>${body}<footer><span>${AUTHOR} · ${SCHOOL}</span>${S.name ? btn('profile', 'Профиль') : ''}</footer>${canStore ? '' : '<p class="warn">Прогресс не сохраняется: браузер запретил хранилище.</p>'}`
@@ -229,7 +229,17 @@ function task(d, i) {
 
 function cg(cfg) {
   const base = { disableContextMenu: true, animation: { duration: 170 }, premovable: { enabled: false }, draggable: { enabled: true }, highlight: { lastMove: true, check: true }, coordinates: true }
-  if (!api) api = Chessground($('#board'), { ...base, ...cfg })
+  if (!api) {
+    const el = $('#board')
+    api = Chessground(el, { ...base, addDimensionsCssVarsTo: $('.frame'), ...cfg })
+    // как в курсе по ловушкам: координаты доски пересчитываются перед каждым касанием и при смене размера
+    const a = api, clear = () => a.state.dom.bounds.clear()
+    for (const ev of ['pointerdown', 'touchstart', 'mousedown']) el.addEventListener(ev, clear, { capture: true, passive: true })
+    // Shadow DOM: на уровне document touchend приходит с target = host, и Chessground считает его чужим касанием
+    // (фигура не опускается, на поле остаётся «призрак»). Запоминаем host как цель касания.
+    el.addEventListener('touchstart', () => { const cur = a.state.draggable.current; if (cur) cur.originTarget = host }, { passive: true })
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(clear); ro.observe(el); a._ro = ro }
+  }
   else { api.cancelMove(); api.setAutoShapes([]); api.set(cfg) }
 }
 function destsOf(ch) {
