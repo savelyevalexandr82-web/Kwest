@@ -1,20 +1,5 @@
 import square from './artwork/square.webp'
-import day0 from './artwork/day0.webp'
-import day1 from './artwork/day1.webp'
-import day2 from './artwork/day2.webp'
-import day3 from './artwork/day3.webp'
-import day4 from './artwork/day4.webp'
-import day5 from './artwork/day5.webp'
-import day6 from './artwork/day6.webp'
-import day7 from './artwork/day7.webp'
-import day8 from './artwork/day8.webp'
-import day9 from './artwork/day9.webp'
-import day10 from './artwork/day10.webp'
-import day11 from './artwork/day11.webp'
 import tree from './artwork/tree.webp'
-import day12 from './artwork/day12.webp'
-import day13 from './artwork/day13.webp'
-import midnight from './artwork/midnight.webp'
 import face0 from './artwork/face0.webp'
 import face1 from './artwork/face1.webp'
 import face2 from './artwork/face2.webp'
@@ -31,6 +16,12 @@ import face12 from './artwork/face12.webp'
 import face13 from './artwork/face13.webp'
 import face14 from './artwork/face14.webp'
 import face15 from './artwork/face15.webp'
-export const places = [day0,day1,day2,day3,day4,day5,day6,day7,day8,day9,day10,day11,day12,day13]
+// Большие картины дней лежат рядом со сборкой (dist/art) и грузятся по одной, когда нужны
+const base = (document.currentScript?.src || 'https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@main/dist/kwest.js').replace(/[^/]*$/, '') + 'art/'
+const big = n => base + n + '.webp'
+export const places = Array.from({ length: 14 }, (_, d) => big('day' + d))
+const midnight = big('midnight')
+const seen = new Set()
+export const prefetch = (...list) => list.forEach(u => { if (u && !seen.has(u)) { seen.add(u); new Image().src = u } })
 export const faces = [face0,face1,face2,face3,face4,face5,face6,face7,face8,face9,face10,face11,face12,face13,face14,face15]
 export {square,tree,midnight}

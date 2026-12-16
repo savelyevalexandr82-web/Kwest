@@ -80,3 +80,19 @@ export function fireworks(host, seconds = 3) {
 export function snow(el, n = 44) {
   el.innerHTML = Array.from({ length: n }, (_, j) => `<i style="left:${(j * j * 17 + j * 39 + 12) % 103}%;width:${2 + j % 4}px;height:${2 + j % 4}px;animation-delay:-${((j * 2.35 + j * j * 0.53) % 7).toFixed(2)}s;animation-duration:${6 + j % 5}s"></i>`).join('')
 }
+
+// Праздничный всплеск над доской после решения: снежинки и звёздочки разлетаются из центра
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+export function burst(host, n = 18) {
+  if (!host || calm()) return
+  const box = document.createElement('div'); box.className = 'burst'; box.setAttribute('aria-hidden', 'true')
+  const glyphs = ['❄', '✦', '★', '❅']
+  box.innerHTML = Array.from({ length: n }, (_, j) => {
+    const a = (j / n) * Math.PI * 2 + Math.random() * 0.4, r = 32 + Math.random() * 26
+    return `<i style="--dx:${(Math.cos(a) * r).toFixed(1)}cqw;--dy:${(Math.sin(a) * r).toFixed(1)}cqw;--rot:${(Math.random() * 360 - 180) | 0}deg;--s:${(0.7 + Math.random() * 0.8).toFixed(2)};animation-delay:${(Math.random() * 0.12).toFixed(2)}s;color:${j % 3 ? '#fff' : '#ffd36b'}">${glyphs[j % glyphs.length]}</i>`
+  }).join('')
+  host.append(box)
+  setTimeout(() => box.remove(), 1700)
+}
+// Гирлянда: лампочки вдоль верхнего края
+export const garland = (n = 11) => `<div class="garland" aria-hidden="true">${Array.from({ length: n }, (_, j) => `<i style="left:${(j + 0.5) * 100 / n}%;--c:${['#ff5a4e', '#ffcb5c', '#7df9e4', '#9dff7a', '#ff8ad8'][j % 5]};animation-delay:-${(j * 0.37 % 2.2).toFixed(2)}s"></i>`).join('')}</div>`

@@ -25,5 +25,10 @@ payload = base64.b64encode(gzip.compress((lic + js).encode(), 9, mtime=0)).decod
                                    + '"),x=>x.charCodeAt(0)),s=document.createElement("script");s.textContent=await new Response(new Blob([src]).stream().pipeThrough(new DecompressionStream("gzip"))).text();h.after(s)}catch(e){h.previousElementSibling.textContent="Для запуска обновите браузер или откройте файл Minute.html."}})()</script>')
 (D / 'kwest.js').write_text(lic + '\n' + (D / 'app.min.js').read_text())  # для блока Тильды через jsDelivr
 (D / 'app.min.js').unlink()
+import shutil
+(D / 'art').mkdir(exist_ok=True)
+for f in sorted((S / 'artwork').glob('*.webp')):
+    if f.stem.startswith('day') or f.stem == 'midnight':
+        shutil.copyfile(f, D / 'art' / f.name)
 for f in ['Minute.html', 'Minute-T123.txt', 'kwest.js']:
     print(f, round((D / f).stat().st_size / 1024), 'КБ')

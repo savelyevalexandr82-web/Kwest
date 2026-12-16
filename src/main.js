@@ -1,6 +1,6 @@
 import {prepareEndings, endMove, lookup} from './mate.js'
 import { core, cards } from './route.js'
-import { square, tree, midnight, places, faces } from './paintings.js'
+import { square, tree, midnight, places, faces, prefetch } from './paintings.js'
 import { score } from './music.js'
 import { Chess } from 'chess.js'
 import { Chessground } from '@lichess-org/chessground'
@@ -10,7 +10,7 @@ import { chapters, virtues, afterGame, endings, ending } from './story.js'
 import { people, ornament, gift, star } from './art.js'
 import * as L from './lite.js'
 import { bestMove, forcesMate, toughestReply } from './ai.js'
-import { sfx, sound, fireworks, snow } from './fx.js'
+import { sfx, sound, fireworks, snow, burst, garland } from './fx.js'
 import { SCHOOL, TITLE } from './config.js'
 import PUZ from './puzzles.json'
 import { loadEngine, engineReady, sfMove } from './sf.js'
@@ -230,6 +230,7 @@ function map() {
 // ---------- день ----------
 let D = 0, queue = [], qi = 0, warm = false
 function openDay(d) {
+  prefetch(places[d], places[d + 1])
   if (!unlocked(d)) return
   D=d
   if (d===LAST) return finalIntro()
@@ -322,7 +323,7 @@ function reward(d,again=false){
 let T, C, B, mistakes, hints, finished, marked, liteB, moveCount, timerId
 function chessFrom(p) { return position(Chess, p) }
 function frame(side) {
-  return `<div class="layout"><div class="boardcol"><div class="frame"><div id="board"></div><div class="deco"></div></div><div id="under"></div></div><article class="taskcard">${side}</article></div>`
+  return `<div class="layout"><div class="boardcol"><div class="frame">${garland()}<div id="board"></div><div class="deco"></div></div><div id="under"></div></div><article class="taskcard">${side}</article></div>`
 }
 function header(d, i) {
   const q = queue[qi], list = queue.filter(x => !x.single)
@@ -379,6 +380,11 @@ function success(text) {
   $('#answers').innerHTML = ''
   $('#tools').innerHTML = go('advance', q.single ? 'Готово' : 'Дальше →') + btn('retry', 'Повторить')
   if (n === 3 && !q.warm) $('.frame')?.classList.add('glow')
+  if (T.t !== 'demo') {
+    const fr = $('.frame:not(.plain)') || $('.taskcard')
+    burst(fr, n === 3 ? 22 : 14)
+    if (T.boss && !q.warm) setTimeout(() => fireworks(fr, 2.4), 250)
+  }
 }
 function fail(text) {
   finished = true; mistakes++; sfx.wrong(); msg(text)

@@ -287,3 +287,20 @@ dialog{border-radius:23px;width:min(520px,92vw);max-height:88svh}
  .date{font-size:12px}
 }
 @media(max-width:365px){.cast b{font-size:15px}.tagline{gap:5px}}
+/* ---- праздничная анимация в уроках ---- */
+.frame{container-type:inline-size}
+.garland{position:absolute;left:-7px;right:auto;width:calc(100% + 14px);max-width:none;top:-16px;height:16px;margin:0;padding:0;transform:none;z-index:6;pointer-events:none}
+.garland:before{content:'';position:absolute;left:0;right:0;top:0;height:10px;border-bottom:2px solid #1d3b2c;border-radius:0 0 50% 50%/0 0 100% 100%}
+.garland i{position:absolute;top:6px;width:7px;height:11px;margin-left:-3.5px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 6px 1px var(--c);animation:bulb 2.2s ease-in-out infinite}
+.garland i:before{content:'';position:absolute;left:1px;top:-3px;width:5px;height:4px;border-radius:1px;background:#4a5a4f}
+@keyframes bulb{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.4;filter:brightness(.7);box-shadow:none}}
+.burst{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:visible}
+.burst i{position:absolute;left:50%;top:50%;font:700 clamp(14px,5cqw,26px)/1 Arial;translate:-50% -50%;opacity:0;text-shadow:0 0 8px #ffd36baa;animation:fly 1.35s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes fly{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(var(--s)) rotate(var(--rot))}}
+.got .stars b.on{display:inline-block;animation:pop .5s backwards}
+.got .stars b:nth-child(2){animation-delay:.12s}.got .stars b:nth-child(3){animation-delay:.24s}
+.frame.glow{animation:glowin 1.2s ease-out}
+@keyframes glowin{0%{box-shadow:0 0 0 0 #ffcb5c,0 0 0 #ffcb5c00}40%{box-shadow:0 0 0 5px #ffe08a,0 0 60px #ffcb5ccc}}
+.dots i.cur{animation:bulb 2.2s ease-in-out infinite}
+.taskcard{animation:rise .45s ease-out}
+@media (prefers-reduced-motion:reduce){.garland i,.dots i.cur,.taskcard,.frame.glow,.got .stars b{animation:none}}
