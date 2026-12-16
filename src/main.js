@@ -943,12 +943,12 @@ function training(repeat=false){
     $('.log').scrollTop=1e5
     $('.taskcard').scrollTop=0
   }
-  function finish(){
-    g.over=true;g.result=ch.isCheckmate()?(ch.turn()==='b'?'Ты выиграл у Рока':'Рок выиграл'):'Ничья'
-    ch.setHeader('Result',ch.isCheckmate()?(ch.turn()==='b'?'1-0':'0-1'):'1/2-1/2')
+  function finish(early=false){
+    g.over=true;g.result=early?'Тренировка завершена':ch.isCheckmate()?(ch.turn()==='b'?'Ты выиграл у Рока':'Рок выиграл'):'Ничья'
+    ch.setHeader('Result',early?'*':ch.isCheckmate()?(ch.turn()==='b'?'1-0':'0-1'):'1/2-1/2')
     g.pgn=ch.pgn();save()
     chessBoard(ch,null,false)
-    tell(g.result,'Ты доиграл партию. Какой ответ Рока тебя удивил? Вспомни его перед следующей игрой.')
+    tell(g.result,early?'Все три остановки пройдены. Какой ответ Рока тебя удивил? Вспомни его перед следующей игрой.':'Ты доиграл партию. Какой ответ Рока тебя удивил? Вспомни его перед следующей игрой.')
     box.innerHTML=g.answers.map((x,i)=>`<div class="moment"><b>Остановка ${i+1}</b><br>${esc(x.text)}</div>`).join('')
     $('#tools').innerHTML=go('endtrain',repeat?'К ёлке':'Вернуться к Тёме →')+btn('trainpgn','Партия PGN')
     acts.endtrain=repeat?map:finishDay
@@ -958,6 +958,8 @@ function training(repeat=false){
   function draw(){
     if(ch.isGameOver())return finish()
     const n=g.moves.length
+    if(g.answers.length>=3&&!$('[data-a=endearly]')) $('#tools').insertAdjacentHTML('afterbegin',go('endearly','Закончить тренировку'))
+    acts.endearly=()=>{epoch++;finish(true)}
     if(ch.turn()==='b'){
       if(g.stop && !g.stop.predict){
         tell('Что ответит Рок?','Сделай на доске один возможный ход чёрными. Это только твой прогноз.','Доска остаётся белыми к тебе.')
@@ -966,7 +968,7 @@ function training(repeat=false){
       chessBoard(ch,null,false)
       tell('Рок думает…',g.stop?'Твой прогноз — '+g.stop.guess:'Следи за ходом соперника.')
       later(async()=>{
-        const e=epoch, r=await engineMove(ch,0)
+        const e=epoch, r=await engineMove(ch,1)
         if(e!==epoch)return
         const m=ch.move(r.lan);moveSound(ch,m);g.moves.push(m.lan)
         g.last='Рок сыграл. '+moveWords(m)+'.'
@@ -987,20 +989,24 @@ function training(repeat=false){
       return chessBoard(ch,mine)
     }
     if(!p.risk){
-      const targets=ch.board().flat().filter(x=>x?.color==='w'&&ch.isAttacked(x.square,'b'))
+      // Угроза — фигура, которую чёрные могут взять с выгодой: она не защищена или её бьёт фигура дешевле.
+      const V={p:1,n:3,b:3,r:5,q:9,k:100}
+      const attacked=ch.board().flat().filter(x=>x?.color==='w'&&x.type!=='k'&&ch.attackers(x.square,'b').length)
+      const targets=attacked.filter(x=>{const a=ch.attackers(x.square,'b').map(z=>V[ch.get(z).type]);return !ch.attackers(x.square,'w').length||Math.min(...a)<V[x.type]})
       const answer=sq=>{
         const pick=targets.find(x=>x.square===sq)
         if((sq&&!pick)||(!sq&&targets.length)){
-          sfx.wrong();msg(sq?'Это поле чёрные не атакуют. Поищи ещё или выбери кнопку под вопросом.':'Посмотри, на какие белые фигуры нацелены чёрные. Защищённые тоже считаются.')
-          if(!sq&&targets.length)api.setAutoShapes([{orig:targets[0].square,brush:'red'}])
+          sfx.wrong()
+          if(sq) msg(attacked.some(x=>x.square===sq)?'Эту фигуру атакуют, но она защищена — взять её невыгодно. Поищи другую или нажми кнопку под вопросом.':'Эту фигуру чёрные не атакуют. Поищи другую или нажми кнопку под вопросом.')
+          else { msg('Присмотрись: одну твою фигуру чёрные могут взять с выгодой. Она отмечена на доске.'); api.setAutoShapes([{orig:targets[0].square,brush:'red'}]); $('#board')?.scrollIntoView({block:'nearest',behavior:'smooth'}) }
           return
         }
-        p.risk=pick?'Под ударом — '+pn[pick.type].toLowerCase()+' на '+sq:'Ни одна моя фигура не под ударом'
+        p.risk=pick?'Под угрозой — '+pn[pick.type].toLowerCase()+' на '+sq:'Мне ничего не угрожает'
         save();$('.overlay')?.remove();draw()
       }
-      tell('Что мне угрожает?','Нажми на одну свою фигуру или пешку под ударом, даже если она защищена.',(g.last||'')+' Остановка '+(g.answers.length+1)+' из 3.')
+      tell('Что мне угрожает?','Есть ли у тебя фигура, которую Рок может забрать с выгодой — она не защищена или её бьёт фигура дешевле? Нажми на неё. Если таких нет — нажми кнопку.',(g.last||'')+' Остановка '+(g.answers.length+1)+' из 3.')
       chessBoard(ch,null,false);overlay(answer)
-      box.innerHTML=btn('clearfield','Мои фигуры не под ударом')
+      box.innerHTML=btn('clearfield','Мне ничего не угрожает')
       acts.clearfield=()=>answer(null)
       return
     }
