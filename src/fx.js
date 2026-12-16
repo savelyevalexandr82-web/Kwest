@@ -44,7 +44,7 @@ export const sfx = {
   star: () => { clip(Ok); play([1175, 1568], 0.08, 'sine', 0.4) },
   win: () => { if (!on) return; try { ctx ??= new AudioContext(); ctx.resume(); const t = ctx.currentTime;[659, 659, 659, 0, 659, 659, 659, 0, 659, 784, 523, 587, 659].forEach((f, i) => f && bell(f, t + i * 0.16)) } catch {} },
   bells: () => { if (!on) return; try { ctx ??= new AudioContext(); ctx.resume(); const t = ctx.currentTime;[1047, 1319, 1568, 2093].forEach((f, i) => bell(f, t + i * 0.11)) } catch {} },
-  chime: n => { if (!on) return; try { ctx ??= new AudioContext(); ctx.resume(); const t = ctx.currentTime; for (let i = 0; i < n; i++) bell(392, t + i * 0.7) } catch {} },
+  chime: n => { if (!on) return; try { ctx ??= new AudioContext(); ctx.resume(); const t = ctx.currentTime; for (let i = 0; i < n; i++) {const at=t+i*.71;[[196,.115,2.4],[392,.075,1.8],[588,.044,1.15],[788,.026,.64],[1080,.019,.34]].forEach(([f,v,l])=>tone(f,at,l,'sine',v))} } catch {} },
   type: () => play([900 + Math.random() * 200], 0.02, 'sine', 0.03)
 }
 
@@ -64,12 +64,13 @@ export function fireworks(host, seconds = 3) {
     }
   }
   function frame(now) {
+    if(!c.isConnected)return
     const el = (now - t0) / 1000
     if (el < seconds && now - last > 380) { burst(); last = now }
     a.clearRect(0, 0, W, H)
     for (const p of parts) {
       p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.vx *= 0.985; p.life -= 0.012
-      if (p.life > 0) { a.globalAlpha = p.life; a.fillStyle = p.col; a.fillRect(p.x, p.y, 3, 3) }
+      if (p.life > 0) { a.globalAlpha = p.life; a.strokeStyle=p.col; a.lineWidth=1.6*p.life+.5; a.beginPath();a.moveTo(p.x,p.y);a.lineTo(p.x-3*p.vx,p.y-3*p.vy);a.stroke() }
     }
     if (el < seconds + 2) requestAnimationFrame(frame); else c.remove()
   }

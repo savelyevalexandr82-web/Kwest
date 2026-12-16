@@ -1,20 +1,9 @@
 # Тайна 64 клеток · Нулевая минута
 
-Новогодний шахматный квест для детей. Школа мужского воспитания «Наследие», автор — Александр Савельев.
+Откройте dist/Minute.html в браузере. Для сайта на Тильде вставьте код из tilda/T123.html в блок T123: он загружает dist/kwest.js через jsDelivr из этого репозитория, ссылка закреплена на конкретный коммит. Запасной вариант без внешней загрузки — dist/Minute-T123.txt (около 3 МБ).
 
-14 дней (31.12–13.01), 210 заданий, сюжет с выбором, пять добрых концовок, финальная партия и именной диплом.
-Методика и программа описаны в [DESIGN.md](DESIGN.md).
+В квесте 14 дней, 92 основных и 118 дополнительных заданий. Маршрут задаётся в src/route.js. В src/story.js находятся диалоги, в src/config.js — название и авторство. Прогресс хранится в текущем браузере. Используется ключ ice.64.v2 исходной версии. В локальном файле играет встроенный соперник. На сайте дополнительно загружается Stockfish.
 
-## Сборка
+Для пересборки выполните npm ci и python3 build.py. Команда node tests/validate.mjs запускает проверку заданий. Команда node tools/finish.mjs пересоздаёт таблицы окончаний с ладьёй и ферзём.
 
-```
-npm install
-python3 build.py        # → dist/Minute.html и dist/Minute-T123.txt (блок для Tilda T123)
-node tests/validate.mjs # проверка всех заданий
-```
-
-- `src/` — код игры, `src/lessons1.js` и `src/lessons2.js` — задания, `src/story.js` — сюжет.
-- `engine/` — Stockfish 19 lite (GPLv3). Игра загружает его через jsDelivr из ветки `main`; без сети играет встроенный бот.
-- `src/puzzles.json` — задачи из базы Lichess (CC0), отобраны `tools/puzzles.py` и проверены Stockfish.
-- `src/sound/` — звуки Lichess (AGPL-3.0), `src/os.woff` — шрифт Oswald (OFL).
-- `zero/` — первая версия квеста.
+Основано на Kwest ff70e732c8 Александра Савельева. Лицензия в LICENSE. Chessground GPL-3.0-or-later, chess.js BSD-2, Cburnett CC BY-SA 3.0, lila AGPL-3.0, Lichess CC0, Stockfish GPL-3.0, шрифты Playfair Display и Oswald OFL.

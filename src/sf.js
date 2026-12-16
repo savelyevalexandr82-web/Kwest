@@ -25,7 +25,7 @@ export function loadEngine(timeout = 12000) {
           onLine(line)
           if (line === 'readyok') { clearTimeout(t); resolve(true) }
         }
-        worker.onerror = () => { clearTimeout(t); worker = null; resolve(false) }
+        worker.onerror = () => { clearTimeout(t); worker = null; ready=false; waiters.splice(0).forEach(f=>f(null)); resolve(false) }
         for (const c of ['uci', 'setoption name Hash value 16', 'isready']) worker.postMessage(c)
       })
       .catch(() => { clearTimeout(t); resolve(false) })
@@ -39,7 +39,10 @@ export const engineReady = () => ready && !!worker
 export function sfMove(fen, { skill = 20, depth = 10, movetime = 800 } = {}) {
   if (!engineReady()) return Promise.resolve(null)
   return new Promise(resolve => {
-    const t = setTimeout(() => { worker.postMessage('stop') }, movetime + 2500)
+    const t = setTimeout(() => {
+      worker?.terminate(); worker=null; ready=false
+      waiters.splice(0).forEach(f=>f(null))
+    }, movetime + 3500)
     waiters.push(m => { clearTimeout(t); resolve(m && m !== '(none)' ? m : null) })
     worker.postMessage('setoption name Skill Level value ' + skill)
     worker.postMessage('ucinewgame')

@@ -4,5 +4,8 @@
     "chess.js": "^1.4.0",
     "esbuild": "^0.28.2"
   },
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
 }
