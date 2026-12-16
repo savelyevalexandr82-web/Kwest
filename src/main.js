@@ -110,6 +110,42 @@ function pop(html, close = 'Закрыть') {
   if (!d.open) d.showModal()
 }
 
+
+// ---------- перенос прогресса между устройствами (как в курсе по ловушкам) ----------
+const b64u = u8 => { let t = ''; u8.forEach(c => t += String.fromCharCode(c)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }
+const unb64u = s => { const t = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(t, c => c.charCodeAt(0)) }
+const pipeZ = async (u8, Kind) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new Kind('deflate-raw'))).arrayBuffer())
+async function progressCode() {
+  const { sound: _s, ...data } = S
+  const raw = new TextEncoder().encode(JSON.stringify(data))
+  try { if (window.CompressionStream) return 'z' + b64u(await pipeZ(raw, CompressionStream)) } catch {}
+  return 'j' + b64u(raw)
+}
+async function readCode(text) {
+  const c = String(text || '').replace(/^.*#z64=/, '').replace(/[^A-Za-z0-9_-]/g, '')
+  try {
+    const kind = c[0], body = unb64u(c.slice(1))
+    const raw = kind === 'z' ? await pipeZ(body, DecompressionStream) : kind === 'j' ? body : null
+    const o = raw && JSON.parse(new TextDecoder().decode(raw))
+    return o && typeof o === 'object' && o.stars && o.done ? o : null
+  } catch { return null }
+}
+function mergeProgress(o) {
+  if (!S.name && o.name) S.name = String(o.name).slice(0, 18)
+  for (const [k, v] of Object.entries(o.stars || {})) S.stars[k] = Math.max(S.stars[k] || 0, +v || 0)
+  for (const [k, v] of Object.entries(o.done || {})) if (v) S.done[k] = true
+  for (const [k, v] of Object.entries(o.pos || {})) S.pos[k] = Math.max(S.pos[k] || 0, +v || 0)
+  for (const [k, v] of Object.entries(o.choice || {})) if (S.choice[k] === undefined) S.choice[k] = v
+  S.virt = { guard: 0, word: 0, mentor: 0, peace: 0 }
+  for (const [d, k] of Object.entries(S.choice)) { const v = chapters[d]?.choice?.a[k]?.[1]; if (v in S.virt) S.virt[v]++ }
+  const g = o.game
+  if (g && (!S.game || (g.over && !S.game.over) || (g.over === S.game.over && (g.moves?.length || 0) > (S.game.moves?.length || 0)))) S.game = g
+  if (o.final && !S.final) S.final = o.final
+  if (!S.notes?.length && o.notes?.length) S.notes = o.notes
+  if (S.final) for (let k = 0; k < days.length; k++) S.done[k] = true
+  save()
+}
+
 // ---------- диалоги ----------
 const fill = s => String(s).replace(/\{name\}/g, S.name || 'напарник')
 function talk(lines, done, day = 0) {
@@ -1180,7 +1216,28 @@ const acts = {
   start() { S.name = $('#name').value.trim() || 'Север'; save(); sfx.bells(); openDay(0) },
   close() {},
   audio() { S.sound = !S.sound; sound(S.sound); save(); $('[data-a=audio]').innerHTML=musicIcon(); score.enable(S.sound); sfx.tap() },
-  profile() { pop(`<h3>${name()}</h3><p>Прогресс хранится только в этом браузере на этом устройстве.</p><div class="actions">${go('mapclose', '🎄 Вернуться к ёлке')}${btn('rename', 'Сменить позывной')}${btn('reset', 'Начать квест заново')}</div>`) },
+  profile() { pop(`<h3>${name()}</h3><div class="actions">${go('mapclose', '🎄 Вернуться к ёлке')}${btn('rename', 'Сменить позывной')}</div><h4>Другое устройство</h4><p class="muted">Прогресс хранится в этом браузере. Чтобы играть с телефона, планшета и компьютера, перенесите его кодом.</p><div class="actions">${go('syncout', 'Перенести прогресс')}${btn('syncin', 'Загрузить прогресс')}</div><div class="actions">${btn('reset', 'Начать квест заново')}</div>`) },
+  async syncout() {
+    const code = await progressCode(), link = location.href.split('#')[0] + '#z64=' + code
+    pop(`<h3>Перенос прогресса</h3><p class="muted">Отправьте этот код себе — например, в Telegram или на почту. На другом устройстве откройте квест → «Профиль» → «Загрузить прогресс» и вставьте код. Прогресс объединится, ничего не пропадёт.</p><textarea id="code" class="code" readonly rows="4">${code}</textarea><div class="actions">${go('copycode', 'Скопировать код')}${navigator.share ? btn('sharecode', 'Отправить') : ''}</div>`)
+    acts.sharecode = () => navigator.share({ text: `Код прогресса квеста «${TITLE}»:\n${code}\n\nИли откройте ссылку: ${link}` }).catch(() => {})
+  },
+  async copycode() {
+    const t = $('#code'), b = $('[data-a=copycode]')
+    try { await navigator.clipboard.writeText(t.value) } catch { t.select(); document.execCommand?.('copy') }
+    b.textContent = 'Скопировано ✓'
+  },
+  syncin(v = '') {
+    pop(`<h3>Загрузить прогресс</h3><p class="muted">Вставьте код с другого устройства. Прогресс объединится: останутся лучшие звёзды и все пройденные дни с обоих устройств.</p><textarea id="code" class="code" rows="4" placeholder="Вставьте код">${esc(v)}</textarea><p class="muted codeerr" hidden>Код не подошёл. Скопируйте его целиком и попробуйте ещё раз.</p><div class="actions">${go('loadcode', 'Загрузить')}</div>`, 'Отмена')
+  },
+  async loadcode() {
+    const o = await readCode($('#code').value)
+    if (!o) { $('.codeerr').hidden = false; return }
+    mergeProgress(o)
+    const n = Object.keys(S.done).filter(k => S.done[k]).length
+    $('dialog').close(); map()
+    pop(`<h3>Готово!</h3><p>Прогресс загружен. Пройдено дней: ${n} из ${days.length}. Можно продолжать.</p>`, 'Продолжить')
+  },
   mapclose() { $('dialog').close(); map() },
   rename() { pop(`<h3>Новый позывной</h3><input id="nn" maxlength="18" value="${name()}"><div class="actions">${go('setname', 'Сохранить')}</div>`, '') },
   setname() { const v = $('#nn').value.trim(); if (v) { S.name = v; save() } $('dialog').close(); map() },
@@ -1202,7 +1259,7 @@ root.addEventListener('keydown',()=>score.enable(S.sound))
 root.addEventListener('click', e => {
   const b = e.target.closest('button'), a = b?.dataset.a
   if (!a) return
-  if ($('dialog').open && !a.startsWith('promo') && a !== 'setname' && a !== 'rename') $('dialog').close()
+  if ($('dialog').open && !a.startsWith('promo') && a !== 'setname' && a !== 'rename' && !['syncout', 'syncin', 'copycode', 'sharecode', 'loadcode'].includes(a)) $('dialog').close()
   if (acts[a]) return acts[a]()
   let m
   if ((m = a.match(/^day(\d+)$/))) return openDay(+m[1])
@@ -1221,4 +1278,8 @@ save()
 prepareEndings()
 if(location.protocol !== 'file:') loadEngine()
 if (S.name) map(); else home()
+{
+  const m = location.hash.match(/#z64=([A-Za-z0-9_-]+)/)
+  if (m) { try { history.replaceState(null, '', location.href.split('#')[0]) } catch {} acts.syncin(m[1]) }
+}
 host.previousElementSibling && (host.previousElementSibling.hidden = true)

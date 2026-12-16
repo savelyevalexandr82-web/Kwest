@@ -188,3 +188,6 @@ cg-board{background-color:#f0d9b5}
 @media(max-width:400px){.navbtn{padding:7px 10px;font-size:13px}}
 header .logo{white-space:nowrap}
 @media(max-width:439px){header .logotext{display:none}}
+dialog h4{margin:18px 0 4px;font-size:17px}
+dialog .code{width:100%;box-sizing:border-box;margin:10px 0 4px;padding:10px;border-radius:12px;border:1px solid var(--line);background:#0b1730;color:#e8f1ff;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;resize:vertical}
+dialog .codeerr{color:#ffb4a8}
