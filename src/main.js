@@ -57,7 +57,7 @@ const starsOf = d => days[d].steps.reduce((a, t, i) => a + (counted(t) ? S.stars
 const dayMark = d => {
   const main = core[d].filter(i => counted(days[d].steps[i])), extra = days[d].steps.map((t, i) => i).filter(i => !core[d].includes(i) && counted(days[d].steps[i]))
   const got = main.reduce((a, i) => a + (S.stars[tid(d, i)] || 0), 0), left = extra.filter(i => !S.stars[tid(d, i)]).length
-  return `${got}/${main.length * 3} ★` + (left ? ` · сокровищ: ${left}` : ' · всё ✓')
+  return `${got}/${main.length * 3} ★` + (left ? ` · сокровищ: ${left}` : '')
 }
 const totalStars = () => Object.values(S.stars).reduce((a, b) => a + b, 0)
 const solved = () => Object.keys(S.stars).length
@@ -251,8 +251,8 @@ function dayMenu(d){
   page(`<article class="panel center"><small>${chapters[d].date} · ${chapters[d].place}</small><h2>${days[d].topic}</h2>
     <p class="muted daynote">День пройден. Здесь можно перечитать историю дня, снова открыть открытку с огоньком и перерешать любое задание, чтобы собрать все звёзды.</p>
     <div class="actions">${go('map','← К ёлке')}${btn('postcard','Открытка дня')}${btn('replaystory','Перечитать историю')}${d===10?btn('retrain',S.repeat&&!S.repeat.over?'Продолжить тренировку':'Новая тренировка'):''}</div>
-    <h3 class="sub">Сокровища дня · по желанию</h3><div class="steps">${grid(false)}</div>
-    <h3 class="sub">Пройденный маршрут</h3><div class="steps">${grid(true)}</div></article>`)
+    ${grid(false)?`<h3 class="sub">Сокровища дня · по желанию</h3><div class="steps">${grid(false)}</div>`:''}
+    <h3 class="sub">Задания дня</h3><div class="steps">${grid(true)}</div></article>`)
   acts.postcard=()=>reward(d,true)
   acts.retrain=()=>{if(!S.repeat||S.repeat.over)S.repeat={moves:[],answers:[]}; save(); training(true)}
 }
@@ -299,7 +299,7 @@ function reward(d,again=false){
     <h2>${title}</h2><p>${line}</p>
     <div class="signal"><b>Вечером с семьёй</b><br>${chapters[d].home}</div>
     ${!d&&!S.final?`<details class="secret"><summary>Письмо себе в Новый год</summary><p>Что ты хочешь научиться делать в новом году? Тёма спрячет записку в шар до полуночи. Она останется только в этом браузере.</p><textarea id="wish" maxlength="160" placeholder="В новом году я хочу…" aria-label="Записка себе">${esc(S.wish||'')}</textarea><div id="sealed"></div></details>`:''}
-    <div class="actions">${go('map',again?'К ёлке':'Зажечь огонёк →')}${btn('extras','Сокровища дня')}</div>
+    <div class="actions">${go('map',again?'К ёлке':'Зажечь огонёк →')}${btn('extras','Задания дня')}</div>
     <p class="muted">Основной маршрут · ${starsNow} из ${core[d].filter(i=>counted(days[d].steps[i])).length*3} ★</p>
    </div></article>`, 'rewardpage')
   if($('#wish')) $('#wish').oninput=e=>{S.wish=e.target.value.trim();save();$('#sealed').textContent=S.wish?'Тёма спрятал твоё письмо.':''}
@@ -790,7 +790,7 @@ function workshop() {
 function single(k, i) { D = k; queue = [{ d: k, i, single: true }]; qi = 0; runTask() }
 
 // ---------- финал ----------
-const LEVELS = [['Снежинка', 'спокойная игра для первой партии'], ['Вьюга', 'соперник видит взятия и простые угрозы'], ['Буран', 'для тех, кто готов к сложной партии']]
+const LEVELS = [['Снежинка', 'спокойная игра для первой партии: Илья часто ошибается'], ['Вьюга', 'соперник видит взятия и простые угрозы'], ['Буран', 'для тех, кто готов к сложной партии']]
 function finalIntro() {
   if(S.final) return diploma()
   if(S.game?.over) return S.game.midnight?afterFinal():midnightShow()
@@ -1082,6 +1082,7 @@ function review(){
    <div id="goal" class="signal">${retry?'Сыграй за белых другой ход. Результат и запись финала останутся прежними.':q}</div>
    <div class="actions" id="answers"></div><div id="feedback" aria-live="polite"></div>
    <textarea id="thought" aria-label="Твой ответ" maxlength="220" placeholder="${retry?'Чем полезен этот ход?':'Объясни своими словами'}">${esc(ref.text[i]||'')}</textarea>
+   <p class="muted">Твои мысли сохранятся: их можно будет перечитать рядом с дипломом.</p>
    <div id="tools" class="actions">${go('remember',retry?'Узнать концовку →':'Дальше →')}${btn('map','К ёлке')}</div>`),'task')
   const box=$('#answers'),input=$('#thought')
   input.oninput=()=>{ref.text[i]=input.value;save()}
@@ -1126,10 +1127,11 @@ function finale() {
 }
 function diploma() {
   const E = endings[S.final?.ending || ending(S.virt)]
-  page(`<article class="panel center win"><small>Концовка: ${E.head}</small><h2>Город снова в движении</h2><p>${name()}, время пошло! Сохрани диплом и отправь партию тренеру.</p>
+  page(`<article class="panel center win"><small>Концовка: ${E.head}</small><h2>Город снова в движении</h2><p>${name()}, время пошло! Сохрани диплом, покажи его родным и запиши свою партию на память.</p>
   ${S.wish?`<details><summary>Моё новогоднее письмо</summary><p>${esc(S.wish)}</p></details>`:''}
+  ${S.notes?.filter(Boolean).length?`<details open><summary>Мои мысли о финальной партии</summary>${S.notes.filter(Boolean).map(n=>`<p>— ${esc(n)}</p>`).join('')}</details>`:''}
   <img id="cert"  alt="Диплом"><div class="path">${pathHtml()}</div>
-  <div class="actions"><a class="primary" download="Diploma-64.png"  id="dl">Диплом PNG</a>${btn('report', 'Отчёт тренеру')}${btn('record', 'Партия PGN')}${btn('reclock','Ещё раз полночь')}${btn('practice', 'Реванш')}${btn('map', 'К ёлке')}</div></article>`, 'win')
+  <div class="actions"><a class="primary" download="Diploma-64.png"  id="dl">Диплом PNG</a>${btn('report', 'Итоги квеста')}${btn('record', 'Партия PGN')}${btn('reclock','Ещё раз полночь')}${btn('practice', 'Реванш')}${btn('map', 'К ёлке')}</div></article>`, 'win')
   fireworks($('main'), 4); sfx.win()
   document.fonts.load('40px Ice').catch(() => {}).then(() => drawCert(E))
 }
@@ -1202,7 +1204,7 @@ function manual() {
 }
 function file(data, type, n) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 8000) }
 function report() {
-  const lines = [`${TITLE} — отчёт для тренера`, `Ученик: ${S.name}`, `${SCHOOL}`, '', `Испытаний: ${solved()} из ${TOTAL}, звёзд: ${totalStars()} из ${TOTAL * 3}`, '']
+  const lines = [`${TITLE} — итоги квеста`, `Ученик: ${S.name}`, `${SCHOOL}`, '', `Испытаний: ${solved()} из ${TOTAL}, звёзд: ${totalStars()} из ${TOTAL * 3}`, '']
   days.forEach((d, k) => lines.push(`День ${k + 1} (${chapters[k].date}, ${d.topic}): ${starsOf(k)} из ${tasksOf(k).length * 3} ★${chapters[k].choice && S.choice[k] !== undefined ? ' · выбор: ' + chapters[k].choice.a[S.choice[k]][0] : ''}`))
   lines.push('', 'Ценности: ' + Object.entries(virtues).map(([k, v]) => `${v.name} ${S.virt[k]}`).join(', '))
   if (S.final) lines.push('Концовка: ' + endings[S.final.ending].title)

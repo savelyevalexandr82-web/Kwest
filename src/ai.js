@@ -40,7 +40,7 @@ function order(ms) {
     - ((a.captured ? V[a.captured] * 10 - V[a.piece] : 0) + (a.san.includes('+') ? 50 : 0) + (a.promotion ? 800 : 0)))
 }
 
-let nodes = 0
+let nodes = 0, QD = 4 // глубина разбора взятий; у «Снежинки» 0 — она не видит размены и угрозы
 function quiesce(ch, a, z, d) {
   const stand = evaluate(ch)
   if (stand >= z) return stand
@@ -61,7 +61,7 @@ function negamax(ch, depth, a, z, ply) {
   const ms = ch.moves({ verbose: true })
   if (!ms.length) return ch.isCheck() ? -100000 + ply : 0
   if (ply && (ch.isThreefoldRepetition() || ch.isInsufficientMaterial())) return 0
-  if (depth <= 0) return quiesce(ch, a, z, 4)
+  if (depth <= 0) return quiesce(ch, a, z, QD)
   let best = -1e9
   for (const m of order(ms)) {
     nodes++
@@ -81,7 +81,7 @@ export function bestMove(ch, level = 2) {
   if (!ms.length) return null
   const depth = level >= 3 ? 3 : level === 2 ? 2 : 1
   const noise = level >= 3 ? 8 : level === 2 ? 30 : 120
-  nodes = 0
+  nodes = 0; QD = level === 1 ? 0 : 4
   let best = ms[0], top = -1e9
   for (const m of ms) {
     ch.move(m)
