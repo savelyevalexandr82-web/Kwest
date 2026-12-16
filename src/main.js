@@ -11,7 +11,7 @@ import { people, ornament, gift, star } from './art.js'
 import * as L from './lite.js'
 import { bestMove, forcesMate, toughestReply } from './ai.js'
 import { sfx, sound, fireworks, snow } from './fx.js'
-import { SCHOOL, AUTHOR, TITLE } from './config.js'
+import { SCHOOL, TITLE } from './config.js'
 import PUZ from './puzzles.json'
 import { loadEngine, engineReady, sfMove } from './sf.js'
 import { loadTable, dtmWhite, dtmBlack, bestDefence, bestWhiteMoves } from './krrk.js'
@@ -1110,7 +1110,7 @@ function drawCert(E) {
   t(`за прохождение шахматного квеста: 14 дней, ${solved()} испытаний, ${totalStars()} ★`, 680, 38, '#ffffff', 'Arial')
   t('и финальную партию, доигранную до конца', 735, 38, '#ffffff', 'Arial')
   t('ЗВАНИЕ: ' + E.title.toUpperCase(), 850, 64, '#ffcb5c')
-  t(`${AUTHOR}   •   ${S.final?.date || ''}`, 1000, 32, '#7df9e4', 'Arial', 'bold')
+  t(S.final?.date || '', 1000, 32, '#7df9e4', 'Arial', 'bold')
   $('#cert').src = $('#dl').href = c.toDataURL()
 }
 function pathHtml() {
