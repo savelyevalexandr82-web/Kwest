@@ -343,10 +343,20 @@ function task(d, i) {
   ;({ demo, tap, move, line, choice, route, mini, play, coord, setup, puzzle, rooks })[T.t]()
 }
 
+// Safari на iPhone иногда делает рамку выше, чем шире (aspect-ratio), и доска вылезает за край.
+// Поэтому высоту рамки задаём сами: всегда равна ширине.
+function squareFrame(fr) {
+  if (!fr || fr._sq) return
+  const fit = () => { const w = fr.getBoundingClientRect().width; if (w && Math.abs(fr.getBoundingClientRect().height - w) > 0.5) fr.style.height = w + 'px' }
+  fr._sq = true; fit()
+  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(fr)
+  addEventListener('resize', fit)
+}
 function cg(cfg) {
   const base = { disableContextMenu: true, animation: { duration: 170 }, premovable: { enabled: false }, draggable: { enabled: true }, highlight: { lastMove: true, check: true }, coordinates: true }
   if (!api) {
     const el = $('#board')
+    squareFrame($('.frame'))
     api = Chessground(el, { ...base, addDimensionsCssVarsTo: $('.frame'), ...cfg })
     // как в курсе по ловушкам: координаты доски пересчитываются перед каждым касанием и при смене размера
     const a = api, clear = () => a.state.dom.bounds.clear()
