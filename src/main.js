@@ -53,6 +53,12 @@ const tasksOf = d => days[d].steps.filter(counted)
 const TOTAL = days.reduce((a, d) => a + d.steps.filter(counted).length, 0)
 const tid = (d, i) => d + '-' + i
 const starsOf = d => days[d].steps.reduce((a, t, i) => a + (counted(t) ? S.stars[tid(d, i)] || 0 : 0), 0)
+// Пройденный день: звёзды основного маршрута и сколько «сокровищ» ещё не решено
+const dayMark = d => {
+  const main = core[d].filter(i => counted(days[d].steps[i])), extra = days[d].steps.map((t, i) => i).filter(i => !core[d].includes(i) && counted(days[d].steps[i]))
+  const got = main.reduce((a, i) => a + (S.stars[tid(d, i)] || 0), 0), left = extra.filter(i => !S.stars[tid(d, i)]).length
+  return `${got}/${main.length * 3} ★` + (left ? ` · сокровищ: ${left}` : ' · всё ✓')
+}
 const totalStars = () => Object.values(S.stars).reduce((a, b) => a + b, 0)
 const solved = () => Object.keys(S.stars).length
 const unlocked = d => d === 0 || !!S.done[d - 1]
@@ -66,7 +72,7 @@ function page(body, cls = '') {
   api?._ro?.disconnect(); api?.destroy(); api = null
   const m = $('main')
   m.className = 'page ' + cls
-  m.innerHTML = `<header><button class="logo" data-a="${S.name ? 'map' : 'home'}"><b>♞</b> ${TITLE}</button><div class="top">${S.name ? `<span class="pill">${star}${totalStars()}</span>` : ''}${btn('audio', musicIcon(), 'icon')}</div></header>${body}<footer><span>${SCHOOL}</span>${S.name ? btn('profile', 'Профиль') : ''}</footer>${canStore ? '' : '<p class="warn">Прогресс не сохраняется: браузер запретил хранилище.</p>'}`
+  m.innerHTML = `<header><button class="logo" data-a="${S.name ? 'map' : 'home'}"><b>♞</b><span class="logotext"> ${TITLE}</span></button><div class="top">${S.name && cls !== 'map' ? btn('map', '🎄 К ёлке', 'navbtn') : ''}${S.name ? `<span class="pill">${star}${totalStars()}</span>` : ''}${btn('audio', musicIcon(), 'icon')}</div></header>${body}<footer><span>${SCHOOL}</span>${S.name ? btn('profile', 'Профиль') : ''}</footer>${canStore ? '' : '<p class="warn">Прогресс не сохраняется: браузер запретил хранилище.</p>'}`
   // На сайте (Тильда) сверху может висеть фиксированное меню: прокручиваем так, чтобы оно не закрывало игру
   const top = host.getBoundingClientRect().top, bar = fixedTop()
   if (top < bar) scrollBy(0, top - bar)
@@ -181,7 +187,7 @@ function map() {
       ${S.final?go('ending','Открыть диплом'):go('day'+k, ready?'К разбору →':(S.pos[k]||k===LAST&&S.game)?'Продолжить →':'Начать день →')}
     </div></div>
     <div class="actions">${weak.length?btn('workshop',`Ошибки · ${weak.length}`):''}${btn('practice','Свободная игра')}${btn('manual','Справочник')}${btn('path','Мой путь')}</div>
-    <div class="days">${days.map((d,i)=>`<button data-a="day${i}" ${unlocked(i)?'':'disabled'} class="${S.done[i]?'ok':''}"><b>${i+1}</b><span>${chapters[i].place}<i>${d.topic}</i></span><em>${i===LAST?(S.done[i]?'★':''):S.done[i]?'Ещё задания':starsOf(i)+' ★'}</em></button>`).join('')}</div>
+    <div class="days">${days.map((d,i)=>`<button data-a="day${i}" ${unlocked(i)?'':'disabled'} class="${S.done[i]?'ok':''}"><b>${i+1}</b><span>${chapters[i].place}<i>${d.topic}</i></span><em>${i===LAST?(S.done[i]?'★':''):S.done[i]?dayMark(i):starsOf(i)+' ★'}</em></button>`).join('')}</div>
   </div></div>`, 'map')
 }
 
@@ -257,7 +263,7 @@ function reward(d,again=false){
     <h2>${title}</h2><p>${line}</p>
     <div class="signal"><b>Вечером с семьёй</b><br>${chapters[d].home}</div>
     ${!d&&!S.final?`<details class="secret"><summary>Письмо себе в Новый год</summary><p>Что ты хочешь научиться делать в новом году? Тёма спрячет записку в шар до полуночи. Она останется только в этом браузере.</p><textarea id="wish" maxlength="160" placeholder="В новом году я хочу…" aria-label="Записка себе">${esc(S.wish||'')}</textarea><div id="sealed"></div></details>`:''}
-    <div class="actions">${go('map',again?'К ёлке':'Зажечь огонёк →')}${btn('extras','Ещё задания')}</div>
+    <div class="actions">${go('map',again?'К ёлке':'Зажечь огонёк →')}${btn('extras','Сокровища дня')}</div>
     <p class="muted">Основной маршрут · ${starsNow} из ${core[d].filter(i=>counted(days[d].steps[i])).length*3} ★</p>
    </div></article>`, 'rewardpage')
   if($('#wish')) $('#wish').oninput=e=>{S.wish=e.target.value.trim();save();$('#sealed').textContent=S.wish?'Тёма спрятал твоё письмо.':''}
@@ -276,7 +282,7 @@ function header(d, i) {
   const dots = q.single ? '' : `<div class="dots">${list.map((x, k) => `<i class="${k < qi ? 'past' : k === qi ? 'cur' : ''} ${x.warm ? 'w' : ''} ${days[x.d].steps[x.i].boss ? 'boss' : ''}"></i>`).join('')}</div>`
   const t = days[d].steps[i]
   const label = q.single ? (core[d].includes(i)?'Повторение':'Дополнительное задание') : warm ? 'Разминка · повторение' : t.boss ? 'Испытание дня · без подсказок' : t.t === 'demo' ? 'Показ' : `Задание ${core[d].filter(j=>j<=i && counted(days[d].steps[j])).length} из ${core[d].filter(j=>counted(days[d].steps[j])).length}`
-  return `<button data-a="leave" class="back">${q.single ? '← К заданиям дня' : '← К ёлке'}</button>${dots}<small>${chapters[D].date} · ${label}</small>`
+  return `${q.single ? '<button data-a="leave" class="back">← К заданиям дня</button>' : ''}${dots}<small>${chapters[D].date} · ${label}</small>`
 }
 function task(d, i) {
   acts.leave = () => { clearInterval(timerId); queue[qi]?.single ? dayMenu(D) : map() }
@@ -1174,7 +1180,8 @@ const acts = {
   start() { S.name = $('#name').value.trim() || 'Север'; save(); sfx.bells(); openDay(0) },
   close() {},
   audio() { S.sound = !S.sound; sound(S.sound); save(); $('[data-a=audio]').innerHTML=musicIcon(); score.enable(S.sound); sfx.tap() },
-  profile() { pop(`<h3>${name()}</h3><p>Прогресс хранится только в этом браузере на этом устройстве.</p>${btn('rename', 'Сменить позывной')} ${btn('reset', 'Начать квест заново')}`) },
+  profile() { pop(`<h3>${name()}</h3><p>Прогресс хранится только в этом браузере на этом устройстве.</p><div class="actions">${go('mapclose', '🎄 Вернуться к ёлке')}${btn('rename', 'Сменить позывной')}${btn('reset', 'Начать квест заново')}</div>`) },
+  mapclose() { $('dialog').close(); map() },
   rename() { pop(`<h3>Новый позывной</h3><input id="nn" maxlength="18" value="${name()}"><div class="actions">${go('setname', 'Сохранить')}</div>`, '') },
   setname() { const v = $('#nn').value.trim(); if (v) { S.name = v; save() } $('dialog').close(); map() },
   reset() { pop('<h3>Удалить весь прогресс?</h3><p>Звёзды, выборы и партия будут удалены. Отменить нельзя.</p>' + btn('erase', 'Да, начать с нуля')) },

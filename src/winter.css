@@ -258,10 +258,18 @@ dialog{border-radius:23px;width:min(520px,92vw);max-height:88svh}
 }
 @media(prefers-reduced-motion:reduce){.app *{animation:none!important;transition:none!important}.flakes,#snow,.fw{display:none}}
 .bigq img{width:100%;border-radius:50%;border:2px solid #ffc567}
-#board coords coord{font:800 clamp(10px,1.3vw,14px)/1 Arial!important;color:#361d11!important;text-shadow:0 0 2px #ffefd7,0 0 4px #ffefd7}
-#board coords{z-index:4;pointer-events:none}
-#board coords.ranks coord{padding-top:2px;padding-left:1px}
-#board coords.files coord{padding-right:1px;line-height:1!important}
+/* подписи полей как в курсе по ловушкам: каждая подпись — внутри своей клетки, на любом размере доски */
+#board coords{pointer-events:none;opacity:1;z-index:4;display:flex;position:absolute;font:800 clamp(9px,2.6cqw,13px)/1 Arial!important;letter-spacing:0!important}
+#board coords coord{flex:1 1 0;display:block;transform:none}
+#board coords.ranks,#board coords.ranks.left{flex-flow:column-reverse;align-items:stretch;width:12.5%;height:100%;top:0;left:0}
+#board coords.ranks.black{flex-flow:column}
+#board coords.ranks coord{text-align:left;padding:3px 0 0 3px}
+#board coords.files{text-transform:none;flex-flow:row;align-items:flex-end;width:100%;height:12.5%;top:auto;bottom:0;left:0}
+#board coords.files.black{flex-flow:row-reverse}
+#board coords.files coord{text-align:right;padding:0 3px 2px 0}
+#board coords coord.coord-light{color:#a8835a!important}
+#board coords coord.coord-dark{color:#fbf3e4!important}
+#board cg-container{container-type:size}
 .secret{color:#ffdc95;margin-top:12px}
 .secret summary{font-weight:600;color:#ffdc95}
 .letter .secret p,#sealed{font-size:14px}

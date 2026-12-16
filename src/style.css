@@ -184,3 +184,7 @@ cg-board{background-color:#f0d9b5}
 .back{display:inline-block;margin:0 0 10px;padding:6px 12px;font-size:14px;font-weight:600;background:transparent;border:1px solid var(--line);border-radius:999px;color:#cfe0f5}
 .back:hover{background:#ffffff14}
 .daynote{max-width:620px;margin:6px auto 12px;font-size:15px}
+.navbtn{padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+@media(max-width:400px){.navbtn{padding:7px 10px;font-size:13px}}
+header .logo{white-space:nowrap}
+@media(max-width:439px){header .logotext{display:none}}
