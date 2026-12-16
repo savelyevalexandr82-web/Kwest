@@ -241,7 +241,7 @@ function startLessons(d){
   queue=core[d].filter(i=>i>=(S.pos[d]||0)).map(i=>({i,d}))
   qi=0
   if(!S.pos[d]&&d>0){
-    const pool=core[d-1].filter(i=>['tap','choice','move'].includes(days[d-1].steps[i].t)&&!days[d-1].steps[i].boss)
+    const pool=core[d-1].filter(i=>['tap','move'].includes(days[d-1].steps[i].t)&&!days[d-1].steps[i].boss)
     if(pool.length) queue.unshift({i:pool[(d*37)%pool.length],d:d-1,warm:true})
   }
   runTask()
@@ -480,7 +480,8 @@ function move() {
     else { wrong(T.bad?.[m.lan] || badMoveText(ch, m)); chessBoard(ch, handler) }
   }
   chessBoard(ch, handler)
-  acts.hint = () => moveHint(sol[0])
+  const rank = m => { const k = String(T.sol).split(' ').indexOf(m.lan); return k < 0 ? 99 : k }
+  acts.hint = () => moveHint([...sol].sort((a, b) => rank(a) - rank(b))[0])
 }
 function moveHint(m) {
   hints++
