@@ -66,7 +66,7 @@ function page(body, cls = '') {
   api?._ro?.disconnect(); api?.destroy(); api = null
   const m = $('main')
   m.className = 'page ' + cls
-  m.innerHTML = `<header><button class="logo" data-a="${S.name ? 'map' : 'home'}"><b>♞</b> ${TITLE}</button><div class="top">${S.name ? `<span class="pill">${star}${totalStars()}</span>` : ''}${btn('audio', musicIcon(), 'icon')}</div></header>${body}<footer><span>${AUTHOR} · ${SCHOOL}</span>${S.name ? btn('profile', 'Профиль') : ''}</footer>${canStore ? '' : '<p class="warn">Прогресс не сохраняется: браузер запретил хранилище.</p>'}`
+  m.innerHTML = `<header><button class="logo" data-a="${S.name ? 'map' : 'home'}"><b>♞</b> ${TITLE}</button><div class="top">${S.name ? `<span class="pill">${star}${totalStars()}</span>` : ''}${btn('audio', musicIcon(), 'icon')}</div></header>${body}<footer><span>${SCHOOL}</span>${S.name ? btn('profile', 'Профиль') : ''}</footer>${canStore ? '' : '<p class="warn">Прогресс не сохраняется: браузер запретил хранилище.</p>'}`
   // На сайте (Тильда) сверху может висеть фиксированное меню: прокручиваем так, чтобы оно не закрывало игру
   const top = host.getBoundingClientRect().top, bar = fixedTop()
   if (top < bar) scrollBy(0, top - bar)
@@ -159,7 +159,6 @@ function home() {
     <p>Снег летит вверх. Часы застыли за минуту до полуночи. Уже 64-й раз подряд.</p>
     <p>Сыграй партию, которая вернёт городу Новый год.</p>
     <div class="join"><input id="name" aria-label="Твой позывной" maxlength="18" placeholder="Твой позывной" autocomplete="off">${go('start','Начать квест')}</div>
-    <div class="tagline">14 дней <i>✦</i> Шахматы с нуля <i>✦</i> 9–14 лет</div>
   </div></div>
   <div class="cast">${['rok','tema','master','metel'].map((k,i)=>`<button data-a="hero${i}"><span class="face">${face(k)}</span><span><b>${people[k].name}</b><em>${['Механический ворон','Младший брат','Хранитель часов','Тайный соперник'][i]}</em></span></button>`).join('')}</div>`, 'intro')
   ;['rok','tema','master','metel'].forEach((k,i)=>acts['hero'+i]=()=>pop(`<div class="center"><span class="face big">${face(k,[3,1,0,0][i])}</span><h2>${people[k].name}</h2><p>${['Кар! Левое крыло заводное, правое — для рукопожатий. А красную кнопку под крылом лучше не трогай.','Возьми меня с собой! Я уже знаю, как ходит конь. Ну… почти. Покажешь?','Дед оставил для тебя тетрадь. Встретимся в башне, когда выучишь ходы всех фигур.','В новогоднюю ночь никто не должен проиграть. Даже если для этого придётся навсегда остановить часы.'][i]}</p></div>`,'К команде'))
@@ -208,7 +207,8 @@ function startLessons(d){
 function dayMenu(d){
   const grid=main=>days[d].steps.map((t,i)=>core[d].includes(i)===main?`<button data-a="re${i}" class="${t.t==='demo'?'demo':''}">${t.t==='demo'?'▶':stars(S.stars[tid(d,i)]||0)}<span>${esc(t.title)}</span></button>`:'').join('')
   page(`<article class="panel center"><small>${chapters[d].date} · ${chapters[d].place}</small><h2>${days[d].topic}</h2>
-    <div class="actions">${go('map','К ёлке')}${btn('postcard','Открытка дня')}${btn('replaystory','История')}${d===10?btn('retrain',S.repeat&&!S.repeat.over?'Продолжить тренировку':'Новая тренировка'):''}</div>
+    <p class="muted daynote">День пройден. Здесь можно перечитать историю дня, снова открыть открытку с огоньком и перерешать любое задание, чтобы собрать все звёзды.</p>
+    <div class="actions">${go('map','← К ёлке')}${btn('postcard','Открытка дня')}${btn('replaystory','Перечитать историю')}${d===10?btn('retrain',S.repeat&&!S.repeat.over?'Продолжить тренировку':'Новая тренировка'):''}</div>
     <h3 class="sub">Сокровища дня · по желанию</h3><div class="steps">${grid(false)}</div>
     <h3 class="sub">Пройденный маршрут</h3><div class="steps">${grid(true)}</div></article>`)
   acts.postcard=()=>reward(d,true)
@@ -276,9 +276,10 @@ function header(d, i) {
   const dots = q.single ? '' : `<div class="dots">${list.map((x, k) => `<i class="${k < qi ? 'past' : k === qi ? 'cur' : ''} ${x.warm ? 'w' : ''} ${days[x.d].steps[x.i].boss ? 'boss' : ''}"></i>`).join('')}</div>`
   const t = days[d].steps[i]
   const label = q.single ? (core[d].includes(i)?'Повторение':'Дополнительное задание') : warm ? 'Разминка · повторение' : t.boss ? 'Испытание дня · без подсказок' : t.t === 'demo' ? 'Показ' : `Задание ${core[d].filter(j=>j<=i && counted(days[d].steps[j])).length} из ${core[d].filter(j=>counted(days[d].steps[j])).length}`
-  return `${dots}<small>${chapters[D].date} · ${label}</small>`
+  return `<button data-a="leave" class="back">${q.single ? '← К заданиям дня' : '← К ёлке'}</button>${dots}<small>${chapters[D].date} · ${label}</small>`
 }
 function task(d, i) {
+  acts.leave = () => { clearInterval(timerId); queue[qi]?.single ? dayMenu(D) : map() }
   T = {...days[d].steps[i]}; mistakes = 0; hints = 0; finished = false; marked = []; moveCount = 0
   clearInterval(timerId)
   const tools = T.t === 'demo' ? '' : `<div class="actions" id="tools">${T.boss || ['coord', 'mini'].includes(T.t) || (T.t==='play' && !['mate','stop','develop'].includes(T.win)) ? '' : btn('hint', 'Подсказка')}${btn('retry', 'Сначала')}${btn('manual', 'Правила')}</div>`

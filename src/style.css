@@ -179,3 +179,8 @@ cg-board{background-color:#f0d9b5}
 /* доска по центру рамки; сетка заданий и украшения — ровно по размеру доски (Chessground округляет его до 8 px) */
 .frame cg-container{left:50%;top:50%;transform:translate(-50%,-50%)}
 .overlay,.deco{left:50%;top:50%;width:var(---cg-width,100%);height:var(---cg-height,100%);transform:translate(-50%,-50%)}
+
+/* выход из задания и подсказка в меню дня */
+.back{display:inline-block;margin:0 0 10px;padding:6px 12px;font-size:14px;font-weight:600;background:transparent;border:1px solid var(--line);border-radius:999px;color:#cfe0f5}
+.back:hover{background:#ffffff14}
+.daynote{max-width:620px;margin:6px auto 12px;font-size:15px}
