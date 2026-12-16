@@ -310,7 +310,7 @@ function reward(d,again=false){
    <div class="letter"><small>${chapters[d].date} · Огонёк ${d+1} из 14</small>
     <h2>${title}</h2><p>${line}</p>
     <div class="signal"><b>Вечером с семьёй</b><br>${chapters[d].home}</div>
-    ${!d&&!S.final?`<details class="secret"><summary>Письмо себе в Новый год</summary><p>Что ты хочешь научиться делать в новом году? Тёма спрячет записку в шар до полуночи. Она останется только в этом браузере.</p><textarea id="wish" maxlength="160" placeholder="В новом году я хочу…" aria-label="Записка себе">${esc(S.wish||'')}</textarea><div id="sealed"></div></details>`:''}
+    ${!d&&!S.final?`<details class="secret"><summary>Письмо себе в Новый год</summary><p>Что ты хочешь научиться делать в новом году? Тёма спрячет записку в шар до полуночи.</p><textarea id="wish" maxlength="160" placeholder="В новом году я хочу…" aria-label="Записка себе">${esc(S.wish||'')}</textarea><div id="sealed"></div></details>`:''}
     <div class="actions">${go('map',again?'К ёлке':'Зажечь огонёк →')}${btn('extras','Задания дня')}</div>
     <p class="muted">Основной маршрут · ${starsNow} из ${core[d].filter(i=>counted(days[d].steps[i])).length*3} ★</p>
    </div></article>`, 'rewardpage')

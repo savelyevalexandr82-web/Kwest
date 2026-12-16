@@ -86,10 +86,10 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 export function burst(host, n = 18) {
   if (!host || calm()) return
   const box = document.createElement('div'); box.className = 'burst'; box.setAttribute('aria-hidden', 'true')
-  const glyphs = ['❄', '✦', '★', '❅']
+  const glyphs = ['❄', '✦', '★', '❅'], W = host.clientWidth / 100
   box.innerHTML = Array.from({ length: n }, (_, j) => {
     const a = (j / n) * Math.PI * 2 + Math.random() * 0.4, r = 32 + Math.random() * 26
-    return `<i style="--dx:${(Math.cos(a) * r).toFixed(1)}cqw;--dy:${(Math.sin(a) * r).toFixed(1)}cqw;--rot:${(Math.random() * 360 - 180) | 0}deg;--s:${(0.7 + Math.random() * 0.8).toFixed(2)};animation-delay:${(Math.random() * 0.12).toFixed(2)}s;color:${j % 3 ? '#fff' : '#ffd36b'}">${glyphs[j % glyphs.length]}</i>`
+    return `<i style="--dx:${(Math.cos(a) * r * W).toFixed(1)}px;--dy:${(Math.sin(a) * r * W).toFixed(1)}px;--rot:${(Math.random() * 360 - 180) | 0}deg;--s:${(0.7 + Math.random() * 0.8).toFixed(2)};animation-delay:${(Math.random() * 0.12).toFixed(2)}s;color:${j % 3 ? '#fff' : '#ffd36b'}">${glyphs[j % glyphs.length]}</i>`
   }).join('')
   host.append(box)
   setTimeout(() => box.remove(), 1700)
