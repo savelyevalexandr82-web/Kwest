@@ -191,3 +191,4 @@ header .logo{white-space:nowrap}
 dialog h4{margin:18px 0 4px;font-size:17px}
 dialog .code{width:100%;box-sizing:border-box;margin:10px 0 4px;padding:10px;border-radius:12px;border:1px solid var(--line);background:#0b1730;color:#e8f1ff;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;resize:vertical}
 dialog .codeerr{color:#ffb4a8}
+.opts button .cost{display:block;margin-top:6px;font:600 14px/1.35 inherit;text-transform:none;letter-spacing:0;color:#ffcf7a}

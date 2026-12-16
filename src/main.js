@@ -59,7 +59,7 @@ const dayMark = d => {
   const got = main.reduce((a, i) => a + (S.stars[tid(d, i)] || 0), 0), left = extra.filter(i => !S.stars[tid(d, i)]).length
   return `${got}/${main.length * 3} ★` + (left ? ` · сокровищ: ${left}` : '')
 }
-const totalStars = () => Object.values(S.stars).reduce((a, b) => a + b, 0)
+const totalStars = () => Math.max(0, Object.values(S.stars).reduce((a, b) => a + b, 0) - Object.values(S.paid || {}).reduce((a, b) => a + b, 0))
 const solved = () => Object.keys(S.stars).length
 const unlocked = d => d === 0 || !!S.done[d - 1]
 const LAST = days.length - 1
@@ -267,6 +267,7 @@ function runTask() {
 }
 function nextTask() {
   const q = queue[qi]
+  if (q.story) return q.after()
   if (!q.single && !q.warm && !S.done[D] && q.d === D) { S.pos[D] = Math.max(S.pos[D] || 0, q.i + 1); save() }
   if (q.single) return S.done[D] ? dayMenu(D) : map()
   qi++
@@ -278,15 +279,25 @@ function finishDay() {
   const ch = chapters[D]
   talk(ch.outro, () => choose(D), D)
 }
-function choose(d) {
+// Выбор дня. Вариант: [текст, ценность | null, реплики, { cost: 'подпись цены', star: true, task: задание, again: 'реплика перед повтором' }]
+// Ценность null — соблазнительный, но неверный поступок: показываем последствия и даём поступить иначе.
+// Правильный поступок может стоить звезду (star) или дополнительное задание (task).
+function choose(d, skip = []) {
   const ch = chapters[d].choice
   if (!ch) return reward(d)
-  page(`<div class="talk"><div class="scene">${placeArt(d)}</div><div class="bubble choice"><div class="who"><b class="narr">⚑</b><b>Выбор</b></div><p class="say">${ch.q}</p><div class="opts">${ch.a.map((a, k) => btn('pick' + k, a[0])).join('')}</div></div></div>`, 'story')
+  const opt = (a, k) => skip.includes(k) ? '' : `<button data-a="pick${k}" class="${a[3]?.cost ? 'costly' : ''}">${a[0]}${a[3]?.cost ? `<small class="cost">${a[3].cost}</small>` : ''}</button>`
+  page(`<div class="talk"><div class="scene">${placeArt(d)}</div><div class="bubble choice"><div class="who"><b class="narr">⚑</b><b>${skip.length ? 'Ещё не поздно' : 'Выбор'}</b></div><p class="say">${skip.length ? (ch.again || 'Ещё не поздно поступить иначе.') + ' ' : ''}${fill(ch.q)}</p><div class="opts">${ch.a.map(opt).join('')}</div></div></div>`, 'story')
   acts.pick = k => {
-    if (S.choice[d] === undefined) S.virt[ch.a[k][1]]++
-    else if (S.choice[d] !== k) { S.virt[ch.a[S.choice[d]][1]]--; S.virt[ch.a[k][1]]++ }
-    S.choice[d] = k; save()
-    talk(ch.a[k][2], () => reward(d), d)
+    const [, v, lines, x = {}] = ch.a[k]
+    if (!v) { S.slip ??= {}; S.slip[d] = (S.slip[d] || 0) + 1; save(); return talk(lines, () => choose(d, [...skip, k]), d) }
+    const old = S.choice[d]
+    if (old !== undefined && ch.a[old]?.[1]) S.virt[ch.a[old][1]]--
+    S.virt[v]++; S.choice[d] = k
+    S.paid ??= {}; if (x.star) S.paid[d] = 1; else delete S.paid[d]
+    save()
+    const after = () => talk(lines, () => reward(d), d)
+    if (x.task) { queue = [{ d, i: -1, story: true, task: x.task, after }]; qi = 0; warm = false; return task(d, -1) }
+    after()
   }
 }
 function reward(d,again=false){
@@ -315,6 +326,7 @@ function frame(side) {
 }
 function header(d, i) {
   const q = queue[qi], list = queue.filter(x => !x.single)
+  if (q.story) return `<small>${chapters[D].date} · Цена поступка</small>`
   const dots = q.single ? '' : `<div class="dots">${list.map((x, k) => `<i class="${k < qi ? 'past' : k === qi ? 'cur' : ''} ${x.warm ? 'w' : ''} ${days[x.d].steps[x.i].boss ? 'boss' : ''}"></i>`).join('')}</div>`
   const t = days[d].steps[i]
   const label = q.single ? (core[d].includes(i)?'Повторение':'Дополнительное задание') : warm ? 'Разминка · повторение' : t.boss ? 'Испытание дня · без подсказок' : t.t === 'demo' ? 'Показ' : `Задание ${core[d].filter(j=>j<=i && counted(days[d].steps[j])).length} из ${core[d].filter(j=>counted(days[d].steps[j])).length}`
@@ -322,7 +334,7 @@ function header(d, i) {
 }
 function task(d, i) {
   acts.leave = () => { clearInterval(timerId); queue[qi]?.single ? dayMenu(D) : map() }
-  T = {...days[d].steps[i]}; mistakes = 0; hints = 0; finished = false; marked = []; moveCount = 0
+  T = {...(queue[qi]?.task || days[d].steps[i])}; mistakes = 0; hints = 0; finished = false; marked = []; moveCount = 0
   clearInterval(timerId)
   const tools = T.t === 'demo' ? '' : `<div class="actions" id="tools">${T.boss || ['coord', 'mini'].includes(T.t) || (T.t==='play' && !['mate','stop','develop'].includes(T.win)) ? '' : btn('hint', 'Подсказка')}${btn('retry', 'Сначала')}${btn('manual', 'Правила')}</div>`
   page(frame(`${header(d, i)}<h2>${esc(T.title)}</h2>${T.text ? `<p>${T.text}</p>` : ''}<div class="signal" id="goal">${T.goal || ''}</div><div id="feedback" aria-live="polite"></div><div id="answers" class="choices"></div>${tools}`), 'task')
@@ -359,7 +371,7 @@ function success(text) {
   if (finished) return
   finished = true
   const q = queue[qi], n = T.t === 'demo' ? 0 : Math.max(1, 3 - mistakes - hints)
-  if (!q.warm && counted(T)) { const id = tid(q.d, q.i); S.stars[id] = Math.max(S.stars[id] || 0, n); save() }
+  if (!q.warm && !q.story && counted(T)) { const id = tid(q.d, q.i); S.stars[id] = Math.max(S.stars[id] || 0, n); save() }
   api?.set({ movable: { color: undefined } })
   clearInterval(timerId)
   $$('.overlay button').forEach(b => b.disabled = true)
@@ -816,7 +828,14 @@ function finalGame() {
     $('.log').textContent = ch.history().map((m, k) => (k % 2 ? '' : k / 2 + 1 + '. ') + m).join(' ') || 'Первый ход за тобой.'
     $('.log').scrollTop = 1e5
     $('#turn').textContent = over ? resultText(ch) : mine ? 'Твой ход' : 'Илья думает…'
-    $('#control').innerHTML = over ? go('afterfinal', 'Дальше →') : btn('map', 'Отложить партию')
+    $('#control').innerHTML = over ? (g.shake ? go('afterfinal', 'Дальше →') : go('shake', '🤝 Пожать руку Илье')) : (!g.moves.length && !g.hello ? go('hello', '🤝 Пожать руку перед партией') : '') + btn('map', 'Отложить партию')
+  }
+  acts.hello = () => { g.hello = true; save(); msg('Илья жмёт тебе руку: «Удачи. Пусть победит сильнейший». Так начинается честная партия.', true); draw() }
+  acts.shake = () => {
+    g.shake = true; save()
+    const won = ch.isCheckmate() && ch.turn() === 'b', lost = ch.isCheckmate() && ch.turn() === 'w'
+    msg(won ? 'Ты жмёшь Илье руку и говоришь: «Спасибо за партию». Победитель не хвастается — он благодарит соперника.' : lost ? 'Ты жмёшь Илье руку и говоришь: «Поздравляю». Проигрывать достойно — тоже сила.' : 'Вы жмёте друг другу руки. Ничья — честный итог упорной борьбы.', true)
+    draw()
   }
   const handler = m => {
     ch.move(m.lan); moveSound(ch, m); g.moves.push(m.lan); save(); draw()
@@ -835,8 +854,8 @@ function finalGame() {
   }
   function over() {
     g.over = true; g.result = ch.isCheckmate() ? (ch.turn() === 'b' ? 'win' : 'loss') : 'draw'; ch.setHeader('Result', {win:'1-0',loss:'0-1',draw:'1/2-1/2'}[g.result]); g.pgn = ch.pgn(); g.text=resultText(ch); save()
-    msg('Партия доиграна. Слушай…', true)
-    later(midnightShow,1450)
+    if (g.shake) { msg('Партия доиграна. Слушай…', true); return later(midnightShow,1450) }
+    msg('Партия доиграна. Сначала — главное: пожми сопернику руку.', true)
   }
   draw()
   if(ch.isGameOver()) return over()
@@ -934,7 +953,7 @@ function training(repeat=false){
     <h2 id="turn"></h2><div class="signal" id="goal"></div>
     <div id="feedback" aria-live="polite"></div><div class="choices" id="answers"></div>
     <div class="actions" id="tools">${btn('map','Отложить партию')}${btn('manual','Правила')}</div>
-    <details><summary>Как проходит тренировка?</summary><p>Играем до мата или ничьей. Трижды Рок даст тебе обдумать ход, выбрать план и сыграть за него возможный ответ. Настоящая партия хранится отдельно от прогнозов.</p></details>
+    <details><summary>Как проходит тренировка?</summary><p>Ход сделан — назад не берут: в шахматах каждый отвечает за свой ход. Играем до мата или ничьей. Трижды Рок даст тебе обдумать ход, выбрать план и сыграть за него возможный ответ. Настоящая партия хранится отдельно от прогнозов.</p></details>
     <div class="log"></div>`),'task')
   const title=$('#turn'),goal=$('#goal'),box=$('#answers')
   function tell(t,b,v=''){
@@ -950,7 +969,8 @@ function training(repeat=false){
     chessBoard(ch,null,false)
     tell(g.result,early?'Все три остановки пройдены. Какой ответ Рока тебя удивил? Вспомни его перед следующей игрой.':'Ты доиграл партию. Какой ответ Рока тебя удивил? Вспомни его перед следующей игрой.')
     box.innerHTML=g.answers.map((x,i)=>`<div class="moment"><b>Остановка ${i+1}</b><br>${esc(x.text)}</div>`).join('')
-    $('#tools').innerHTML=go('endtrain',repeat?'К ёлке':'Вернуться к Тёме →')+btn('trainpgn','Партия PGN')
+    $('#tools').innerHTML=(g.shake?go('endtrain',repeat?'К ёлке':'Вернуться к Тёме →'):go('shakerok','🤝 Пожать руку Року'))+btn('trainpgn','Партия PGN')
+    acts.shakerok=()=>{g.shake=true;save();msg('Рок протягивает крыло: «Спасибо за игру, напарник!» После партии соперники жмут руки — кто бы ни выиграл.',true);$('#tools').innerHTML=go('endtrain',repeat?'К ёлке':'Вернуться к Тёме →')+btn('trainpgn','Партия PGN')}
     acts.endtrain=repeat?map:finishDay
     acts.trainpgn=()=>file(g.pgn,'application/x-chess-pgn','Training.pgn')
     sfx.bells()
@@ -1159,7 +1179,8 @@ function drawCert(E) {
   $('#cert').src = $('#dl').href = c.toDataURL()
 }
 function pathHtml() {
-  return Object.entries(virtues).map(([k, v]) => `<div><b>${v.icon} ${v.name}</b><span>${'●'.repeat(S.virt[k])}${'○'.repeat(Math.max(0, 5 - S.virt[k]))}</span><i>${v.text}</i></div>`).join('')
+  const hard = chapters.filter((c, d) => c.choice && S.choice[d] !== undefined && c.choice.a[S.choice[d]]?.[3]?.cost).length
+  return (hard ? `<p class="muted">Трудных поступков: <b>${hard}</b>. Ты выбирал правильное, даже когда это чего-то стоило.</p>` : '') + Object.entries(virtues).map(([k, v]) => `<div><b>${v.icon} ${v.name}</b><span>${'●'.repeat(S.virt[k])}${'○'.repeat(Math.max(0, 5 - S.virt[k]))}</span><i>${v.text}</i></div>`).join('')
 }
 
 // ---------- свободная игра ----------
