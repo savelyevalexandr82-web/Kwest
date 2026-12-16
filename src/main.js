@@ -10,7 +10,7 @@ import { chapters, virtues, afterGame, endings, ending } from './story.js'
 import { people, ornament, gift, star } from './art.js'
 import * as L from './lite.js'
 import { bestMove, forcesMate, toughestReply } from './ai.js'
-import { sfx, sound, fireworks, snow, burst, garland } from './fx.js'
+import { sfx, sound, fireworks, snow, burst, garland, mateParty } from './fx.js'
 import { SCHOOL, TITLE } from './config.js'
 import PUZ from './puzzles.json'
 import { loadEngine, engineReady, sfMove } from './sf.js'
@@ -62,6 +62,7 @@ const dayMark = d => {
 const totalStars = () => Math.max(0, Object.values(S.stars).reduce((a, b) => a + b, 0) - Object.values(S.paid || {}).reduce((a, b) => a + b, 0))
 const solved = () => Object.keys(S.stars).length
 const unlocked = d => d === 0 || !!S.done[d - 1]
+const mateFx = () => mateParty($('.frame:not(.plain)'))
 const LAST = days.length - 1
 
 let api = null, epoch = 0, timers = []
@@ -659,7 +660,7 @@ function play() {
       if(last?.color==='b' && last.promotion) return fail('Пешка успела превратиться. Войди в квадрат пешки и иди к полю превращения по диагонали.'), true
     }
     const mat = c => ch.board().flat().filter(p => p && p.color === c && p.type !== 'k')
-    if (ch.isCheckmate()) { if (ch.turn() === 'b') return success(), true; return fail('Тебе поставили мат. Попробуй ещё раз!'), true }
+    if (ch.isCheckmate()) { if (ch.turn() === 'b') return success(), mateFx(), true; return fail('Тебе поставили мат. Попробуй ещё раз!'), true }
     if (ch.isStalemate()) return fail('Пат! Это ничья. Оставляй чёрному королю хотя бы одно поле.'), true
     if (ch.isDraw()) return fail('Ничья. Попробуй действовать решительнее.'), true
     if (T.win === 'mate' && startQ && !ch.board().flat().some(p => p && p.color === 'w' && p.type === 'q')) return fail('Ферзь потерян! Не ставь его рядом с чёрным королём без защиты.'), true
@@ -783,7 +784,7 @@ function rooks() {
     const handler = m => {
       if (finished) return
       ch.move(m.lan); moveSound(ch, m); n++
-      if (ch.isCheckmate()) { chessBoard(ch, () => {}, false); mistakes = n <= opt ? 0 : n <= opt + 2 ? 1 : 2; return success(`Мат за ${n} ${word(n)}. Лучший путь — ${opt}.`) }
+      if (ch.isCheckmate()) { chessBoard(ch, () => {}, false); mateFx(); mistakes = n <= opt ? 0 : n <= opt + 2 ? 1 : 2; return success(`Мат за ${n} ${word(n)}. Лучший путь — ${opt}.`) }
       const d = dtmBlack(ch)
       if (d === null) { chessBoard(ch, () => {}, false); return fail(ch.isStalemate() ? 'Пат! Оставляй королю хотя бы один ход.' : 'Ладья потеряна! Уводи её на другой край доски, подальше от короля.') }
       chessBoard(ch, () => {}, false); status(d)
@@ -859,6 +860,7 @@ function finalGame() {
     }, 450)
   }
   function over() {
+    if (ch.isCheckmate() && ch.turn() === 'b') mateFx()
     g.over = true; g.result = ch.isCheckmate() ? (ch.turn() === 'b' ? 'win' : 'loss') : 'draw'; ch.setHeader('Result', {win:'1-0',loss:'0-1',draw:'1/2-1/2'}[g.result]); g.pgn = ch.pgn(); g.text=resultText(ch); save()
     if (g.shake) { msg('Партия доиграна. Слушай…', true); return later(midnightShow,1450) }
     msg('Партия доиграна. Сначала — главное: пожми сопернику руку.', true)
@@ -969,6 +971,7 @@ function training(repeat=false){
     $('.taskcard').scrollTop=0
   }
   function finish(early=false){
+    if(!early&&ch.isCheckmate()&&ch.turn()==='b')mateFx()
     g.over=true;g.result=early?'Тренировка завершена':ch.isCheckmate()?(ch.turn()==='b'?'Ты выиграл у Рока':'Рок выиграл'):'Ничья'
     ch.setHeader('Result',early?'*':ch.isCheckmate()?(ch.turn()==='b'?'1-0':'0-1'):'1/2-1/2')
     g.pgn=ch.pgn();save()
@@ -1209,6 +1212,7 @@ function freeGame(level) {
   }
   const handler = m => {
     ch.move(m.lan); moveSound(ch, m); draw()
+    if (ch.isCheckmate()) mateFx()
     if (ch.isGameOver() || level === 'duo') return
     later(async () => { const e = epoch, r = await engineMove(ch, level); if (e === epoch) { moveSound(ch, ch.move(r.lan)); draw() } }, 420)
   }

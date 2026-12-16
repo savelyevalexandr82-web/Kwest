@@ -301,3 +301,10 @@ dialog{border-radius:23px;width:min(520px,92vw);max-height:88svh}
 .dots i.cur{animation:bulb 2.2s ease-in-out infinite}
 .taskcard{animation:rise .45s ease-out}
 @media (prefers-reduced-motion:reduce){.garland i,.dots i.cur,.taskcard,.frame.glow,.got .stars b{animation:none}}
+/* ---- мат: надпись с короной ---- */
+.matebanner{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,#0b1528b8 0,#0b152860 45%,transparent 70%);animation:fade .35s;transition:opacity .6s}
+.matebanner.out{opacity:0}
+.matebanner i{font:400 clamp(54px,18vw,110px)/1 serif;font-style:normal;color:#ffd36b;filter:drop-shadow(0 0 18px #ffb02d);animation:crown 1.1s cubic-bezier(.2,1.6,.4,1) both}
+.matebanner b{font:700 clamp(40px,13vw,78px)/1 Story,Georgia,serif;color:#fff3d2;text-shadow:0 0 22px #ffcb5c,0 3px 0 #a8661c;letter-spacing:.04em;animation:crown 1.1s .15s cubic-bezier(.2,1.6,.4,1) both}
+.matebanner small{margin-top:8px;font:800 clamp(13px,3.6vw,18px)/1 Arial;letter-spacing:.3em;text-transform:uppercase;color:#ffe08a;animation:fade .6s .5s both}
+@keyframes crown{0%{opacity:0;transform:scale(.2) rotate(-12deg)}60%{opacity:1}100%{transform:scale(1) rotate(0)}}

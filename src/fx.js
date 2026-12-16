@@ -45,6 +45,7 @@ export const sfx = {
   win: () => { if (!on) return; try { ctx ??= new AudioContext(); ctx.resume(); const t = ctx.currentTime;[659, 659, 659, 0, 659, 659, 659, 0, 659, 784, 523, 587, 659].forEach((f, i) => f && bell(f, t + i * 0.16)) } catch {} },
   bells: () => { if (!on) return; try { ctx ??= new AudioContext(); ctx.resume(); const t = ctx.currentTime;[1047, 1319, 1568, 2093].forEach((f, i) => bell(f, t + i * 0.11)) } catch {} },
   chime: n => { if (!on) return; try { ctx ??= new AudioContext(); ctx.resume(); const t = ctx.currentTime; for (let i = 0; i < n; i++) {const at=t+i*.71;[[196,.115,2.4],[392,.075,1.8],[588,.044,1.15],[788,.026,.64],[1080,.019,.34]].forEach(([f,v,l])=>tone(f,at,l,'sine',v))} } catch {} },
+  mate: () => { if (!on) return; try { ctx ??= new AudioContext(); ctx.resume(); const t = ctx.currentTime;[[523, 0], [659, .14], [784, .28], [1047, .42], [784, .62], [1047, .76]].forEach(([f, d]) => { bell(f, t + d); tone(f / 2, t + d, .35, 'triangle', .05) });[523, 659, 784, 1047].forEach(f => { tone(f, t + 1.0, 1.6, 'triangle', .05); bell(f * 2, t + 1.0) }) } catch {} },
   type: () => play([900 + Math.random() * 200], 0.02, 'sine', 0.03)
 }
 
@@ -96,3 +97,18 @@ export function burst(host, n = 18) {
 }
 // Гирлянда: лампочки вдоль верхнего края
 export const garland = (n = 11) => `<div class="garland" aria-hidden="true">${Array.from({ length: n }, (_, j) => `<i style="left:${(j + 0.5) * 100 / n}%;--c:${['#ff5a4e', '#ffcb5c', '#7df9e4', '#9dff7a', '#ff8ad8'][j % 5]};animation-delay:-${(j * 0.37 % 2.2).toFixed(2)}s"></i>`).join('')}</div>`
+
+// Мат! Фанфара, надпись с короной, фейерверк и снежинки над доской
+export function mateParty(host) {
+  sfx.mate()
+  if (!host) return
+  host.querySelector('.matebanner')?.remove()
+  const b = document.createElement('div'); b.className = 'matebanner'; b.setAttribute('aria-hidden', 'true')
+  b.innerHTML = '<i>♚</i><b>Мат!</b><small>Победа</small>'
+  host.append(b)
+  setTimeout(() => b.classList.add('out'), 2600)
+  setTimeout(() => b.remove(), 3300)
+  if (calm()) return
+  burst(host, 30)
+  fireworks(host, 3.2)
+}
