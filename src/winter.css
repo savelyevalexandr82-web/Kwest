@@ -324,3 +324,20 @@ dialog{border-radius:23px;width:min(520px,92vw);max-height:88svh}
 .suspect .verdict{color:#9be8b0}
 .suspect.closed .face{filter:saturate(.75)}
 @media(min-width:821px){.cast{grid-template-columns:repeat(3,1fr)}}
+.clue.earned{background:linear-gradient(135deg,#132a24,#0b1a16);border-color:#2f7a5e}
+.clue.earned small{color:#7df9c4}
+.accuse h2{margin-top:6px}
+.whos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.whos button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border-radius:14px;background:#0d1a30;border:1px solid #2a4160}
+.whos button[disabled]{opacity:.35;text-decoration:line-through}
+.whos .face{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none}
+.whos .face img,.whos .face svg{width:100%;height:100%;object-fit:cover}
+.whos b{font:700 16px/1.2 Story,Georgia,serif;color:#fff3dc}
+.evs{display:grid;gap:8px;margin:12px 0}
+.evs .ev{text-align:left;display:block;padding:10px 12px;border-radius:12px;background:#0d1a30;border:1px solid #2a4160;color:#dfe8f6}
+.evs .ev small{display:block;color:#ffcb5c;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.evs .ev b{display:block;font:700 16px/1.25 Story,Georgia,serif;margin:3px 0;color:#fff3dc}
+.evs .ev span{display:block;font-size:13.5px;line-height:1.4;color:#b1c7df}
+.evs .ev.on{border-color:#ffcb5c;background:#2a2112;box-shadow:0 0 0 2px rgba(255,203,92,.35)}
+.accuse #evgo{position:sticky;bottom:10px;z-index:2;justify-content:center}
+.accuse #evgo button{box-shadow:0 8px 24px rgba(0,0,0,.55)}

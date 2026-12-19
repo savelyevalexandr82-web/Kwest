@@ -6,7 +6,7 @@ import { Chess } from 'chess.js'
 import { Chessground } from '@lichess-org/chessground'
 import css from './ui.css'
 import { days, position } from './days.js'
-import { chapters, virtues, afterGame, endings, ending, suspects } from './story.js'
+import { chapters, virtues, afterGame, endings, ending, suspects, evidence } from './story.js'
 import { people, ornament, gift, star } from './art.js'
 import * as L from './lite.js'
 import { bestMove, forcesMate, toughestReply } from './ai.js'
@@ -30,9 +30,10 @@ async function engineMove(ch, mode) {
 
 // ---------- состояние ----------
 const KEY = 'ice.64.detective'
-const blank = () => ({ name: '', stars: {}, pos: {}, done: {}, choice: {}, virt: { guard: 0, word: 0, mentor: 0, peace: 0 }, sound: true, game: null, final: null, notes: [] })
+const blank = () => ({ name: '', stars: {}, pos: {}, done: {}, choice: {}, virt: { guard: 0, word: 0, mentor: 0, peace: 0, insight: 0 }, ev: {}, acc: {}, sound: true, game: null, final: null, notes: [] })
 let S = blank(), canStore = true
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}) } catch {}
+S.virt = { guard: 0, word: 0, mentor: 0, peace: 0, insight: 0, ...S.virt }; S.ev ??= {}; S.acc ??= {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch { canStore = false } }
 if(S.final)for(let k=0;k<days.length;k++) S.done[k]=true
 sound(S.sound)
@@ -137,8 +138,11 @@ function mergeProgress(o) {
   for (const [k, v] of Object.entries(o.done || {})) if (v) S.done[k] = true
   for (const [k, v] of Object.entries(o.pos || {})) S.pos[k] = Math.max(S.pos[k] || 0, +v || 0)
   for (const [k, v] of Object.entries(o.choice || {})) if (S.choice[k] === undefined) S.choice[k] = v
-  S.virt = { guard: 0, word: 0, mentor: 0, peace: 0 }
+  for (const [k, v] of Object.entries(o.ev || {})) if (v) S.ev[k] = 1
+  for (const [k, v] of Object.entries(o.acc || {})) if (!S.acc[k]) S.acc[k] = v
+  S.virt = { guard: 0, word: 0, mentor: 0, peace: 0, insight: 0 }
   for (const [d, k] of Object.entries(S.choice)) { const v = chapters[d]?.choice?.a[k]?.[1]; if (v in S.virt) S.virt[v]++ }
+  for (const a of Object.values(S.acc)) if (a?.strong && !a.miss) S.virt.insight++
   const g = o.game
   if (g && (!S.game || (g.over && !S.game.over) || (g.over === S.game.over && (g.moves?.length || 0) > (S.game.moves?.length || 0)))) S.game = g
   if (o.final && !S.final) S.final = o.final
@@ -279,8 +283,8 @@ function nextTask() {
 }
 function finishDay() {
   if (D===10 && !S.training?.over) return S.coached ? training() : mentor()
-  const ch = chapters[D]
-  talk(ch.outro, () => choose(D), D)
+  const ch = chapters[D], d = D
+  talk(ch.outro, () => ch.accuse && !S.acc[d] ? accuse(d, () => choose(d)) : choose(d), d)
 }
 // Выбор дня. Вариант: [текст, ценность | null, реплики, { cost: 'подпись цены', star: true, task: задание, again: 'реплика перед повтором' }]
 // Ценность null — соблазнительный, но неверный поступок: показываем последствия и даём поступить иначе.
@@ -294,8 +298,9 @@ function choose(d, skip = []) {
     const [, v, lines, x = {}] = ch.a[k]
     if (!v) { S.slip ??= {}; S.slip[d] = (S.slip[d] || 0) + 1; save(); return talk(lines, () => choose(d, [...skip, k]), d) }
     const old = S.choice[d]
-    if (old !== undefined && ch.a[old]?.[1]) S.virt[ch.a[old][1]]--
-    S.virt[v]++; S.choice[d] = k
+    if (old !== undefined && ch.a[old]?.[1]) S.virt[ch.a[old][1]] = Math.max(0, (S.virt[ch.a[old][1]] || 0) - 1)
+    S.virt[v] = (S.virt[v] || 0) + 1; S.choice[d] = k
+    if (x.ev) S.ev[x.ev] = 1
     S.paid ??= {}; if (x.star) S.paid[d] = 1; else delete S.paid[d]
     save()
     const after = () => talk(lines, () => reward(d), d)
@@ -311,7 +316,7 @@ function reward(d,again=false){
    <div class="seal">${ornament(d,'done')}</div></div>
    <div class="letter"><small>${chapters[d].date} · Огонёк ${d+1} из 14</small>
     <h2>${title}</h2><p>${line}</p>
-    ${chapters[d].clue?`<div class="clue"><small>🔎 Улика № ${d+1}</small><b>${chapters[d].clue[0]}</b><p>${chapters[d].clue[1]}</p></div>`:''}
+    ${chapters[d].clue?`<div class="clue"><small>🔎 Улика дня</small><b>${chapters[d].clue[0]}</b><p>${chapters[d].clue[1]}</p></div>`:''}${dayEv(d).map(e=>`<div class="clue earned"><small>🔎 Добытая улика</small><b>${e.title}</b><p>${e.text}</p></div>`).join('')}
     <div class="signal"><b>Задание на вечер</b><br>${chapters[d].home}</div>
     ${!d&&!S.final?`<details class="secret"><summary>Письмо себе в Новый год</summary><p>Что ты хочешь научиться делать в новом году? Тёма спрячет записку в шар до полуночи.</p><textarea id="wish" maxlength="160" placeholder="В новом году я хочу…" aria-label="Записка себе">${esc(S.wish||'')}</textarea><div id="sealed"></div></details>`:''}
     <div class="actions">${go('map',again?'К ёлке':'Зажечь огонёк →')}${btn('extras','Задания дня')}</div>
@@ -1164,7 +1169,9 @@ function finale() {
   const e = ending(S.virt), E = endings[e]
   S.done[LAST]=true
   S.final = { ending: e, date: new Date().toLocaleDateString('ru-RU') }; save()
-  talk([...E.lines,...(S.wish?[['tema','Помнишь тот первый шар? Я сберёг твоё письмо. Давай прочитаем!'],['',S.wish]]:[]), ['rok', 'С Новым годом, напарник! Реванш завтра?']], diploma, LAST)
+  const acc = Object.values(S.acc), clean = acc.length >= 2 && acc.every(a => a.strong && !a.miss), slips = acc.reduce((n, a) => n + (a.miss || 0), 0)
+  const verdict = clean ? [['inspector', 'Два обвинения — и оба по уликам. Впервые за 64 круга никто не пострадал зря.']] : slips ? [['inspector', 'Были и ошибки: ' + slips + ' ' + (slips === 1 ? 'неверное обвинение' : 'неверных обвинения') + '. Но кто признаёт ошибки — тот и сыщик.']] : []
+  talk([...E.lines,...verdict,...(S.wish?[['tema','Помнишь тот первый шар? Я сберёг твоё письмо. Давай прочитаем!'],['',S.wish]]:[]), ['rok', 'С Новым годом, напарник! Реванш завтра?']], diploma, LAST)
 }
 function diploma() {
   const E = endings[S.final?.ending || ending(S.virt)]
@@ -1195,17 +1202,63 @@ function drawCert(E) {
   t(S.name || 'Участник', 590, 120, '#ffcb5c', 'Arial', 'bold')
   t(`за раскрытие дела: 14 дней, ${solved()} испытаний, ${totalStars()} ★`, 680, 38, '#ffffff', 'Arial')
   t('и финальную партию, доигранную до конца', 735, 38, '#ffffff', 'Arial')
+  const proven = Object.values(S.acc).filter(a => a.strong && !a.miss).length
+  t(`Обвинений, доказанных уликами: ${proven} из 2`, 785, 30, '#cfe0ff', 'Arial')
   t('ЗВАНИЕ: ' + E.title.toUpperCase(), 850, 64, '#ffcb5c')
   t(S.final?.date || '', 1000, 32, '#7df9e4', 'Arial', 'bold')
   $('#cert').src = $('#dl').href = c.toDataURL()
 }
+// ---------- расследование ----------
+const evAll = (upto = LAST) => [
+  ...chapters.map((c, k) => k <= upto && c.clue && S.done[k] ? { id: 'd' + k, day: k, title: c.clue[0], text: c.clue[1], base: true } : null).filter(Boolean),
+  ...Object.entries(evidence).filter(([id]) => S.ev[id]).map(([id, e]) => ({ id, ...e }))
+].sort((a, b) => a.day - b.day || (a.base ? -1 : 1))
+const dayEv = d => { const x = chapters[d].choice?.a[S.choice[d]]?.[3]?.ev; return x && evidence[x] ? [evidence[x]] : [] }
+const verdictOn = v => typeof v === 'number' ? !!S.done[v] : v.startsWith('ev:') ? !!S.ev[v.slice(3)] : !!S.acc[v.slice(4)]
+const who = k => k === 'hero' ? 'Сыщик ' + name() : people[k].name
+const faceOf = k => k === 'hero' ? people.hero.art : face(k)
 function caseFile() {
-  const done = d => !!S.done[d]
-  const cl = chapters.map((c, d) => done(d) && c.clue ? `<div class="clue"><small>Улика № ${d + 1} · ${c.place}</small><b>${c.clue[0]}</b><p>${c.clue[1]}</p></div>` : '').join('')
-  const sus = suspects.filter(x => done(x.from)).map(x => { const p = people[x.who], v = done(x.verdict)
-    return `<div class="suspect ${v ? 'closed' : ''}"><span class="face">${x.who === 'hero' ? p.art : face(x.who)}</span><div><b>${x.who === 'hero' ? 'Сыщик ' + name() : p.name}</b><p>${x.why}</p>${v ? `<p class="verdict">${x.end}</p>` : ''}</div></div>` }).join('')
-  pop(`<h2>🔎 Дело нулевой минуты</h2><p class="muted">Улики и подозреваемые появляются по мере расследования.</p>
-  ${sus ? `<h3>Подозреваемые</h3>${sus}` : ''}${cl ? `<h3>Улики</h3>${cl}` : '<p>Пока улик нет. Начни с первого дня.</p>'}`)
+  const sus = suspects.filter(x => S.done[x.from]).map(x => { const v = verdictOn(x.verdict)
+    return `<div class="suspect ${v ? 'closed' : ''}"><span class="face">${faceOf(x.who)}</span><div><b>${who(x.who)}</b><p>${x.why}</p>${v ? `<p class="verdict">${x.end}</p>` : ''}</div></div>` }).join('')
+  const ev = evAll().map(e => `<div class="clue ${e.base ? '' : 'earned'}"><small>${chapters[e.day].date} · ${e.base ? 'улика дня' : 'добытая улика'}</small><b>${e.title}</b><p>${e.text}</p></div>`).join('')
+  const n = Object.keys(evidence).length, got = Object.keys(evidence).filter(k => S.ev[k]).length
+  pop(`<h2>🔎 Дело нулевой минуты</h2><p class="muted">Добыто улик: ${got} из ${n}. Некоторые улики достаются только за определённые поступки. Не все улики ведут к правде.</p>
+  ${sus ? `<h3>Подозреваемые</h3>${sus}` : ''}${ev ? `<h3>Улики</h3>${ev}` : '<p>Пока улик нет. Начни с первого дня.</p>'}`)
+}
+// Сцена обвинения: выбрать подозреваемого, затем до трёх улик.
+function accuse(d, done) {
+  const A = chapters[d].accuse, st = { miss: 0, weak: 0, out: [] }
+  const step1 = () => {
+    page(`<article class="panel accuse"><small>${chapters[d].date} · ${chapters[d].place} · Обвинение</small><h2>${A.q}</h2>
+      <p class="muted">${st.miss ? 'Неверное обвинение ранит невиновного. Подумай ещё раз.' : 'Обвинение — серьёзный шаг. Посмотри «Материалы дела», прежде чем решить.'}</p>
+      <div class="whos">${A.who.map(k => `<button data-a="acc_${k}" ${st.out.includes(k) ? 'disabled' : ''}><span class="face">${faceOf(k)}</span><b>${who(k)}</b></button>`).join('')}</div>
+      <div class="actions">${btn('case', '🔎 Материалы дела')}</div></article>`, 'story')
+    A.who.forEach(k => acts['acc_' + k] = () => k === A.answer ? step2() : (st.miss++, st.out.push(k), talk(A.wrong[k] || [['inspector', 'Не сходится.']], step1, d)))
+  }
+  const step2 = () => {
+    const list = evAll(d - 1), pick = new Set()
+    page(`<article class="panel accuse"><small>Обвинение · ${who(A.answer)}</small><h2>Чем докажешь?</h2>
+      <p class="muted">Выбери от одной до трёх улик. Нужны те, что действительно указывают на виновного.</p>
+      <div class="evs">${list.map((e, i) => `<button data-a="ev${i}" class="ev"><small>${chapters[e.day].date}</small><b>${e.title}</b><span>${e.text}</span></button>`).join('')}</div>
+      <div class="actions" id="evgo"></div></article>`, 'story')
+    const upd = () => { $('#evgo').innerHTML = pick.size ? go('present', `Предъявить улики · ${pick.size}`) : '' }
+    list.forEach((e, i) => acts['ev' + i] = () => { const b = $(`[data-a=ev${i}]`); if (pick.has(i)) pick.delete(i); else if (pick.size < 3) pick.add(i); b.classList.toggle('on', pick.has(i)); upd() })
+    acts.present = () => {
+      const hits = [...pick].filter(i => A.need.includes(list[i].id)).length
+      if (hits >= A.min) return finish(true)
+      st.weak++
+      const more = list.filter(e => A.need.includes(e.id)).length >= A.min
+      if (st.weak < 2 && more) return talk([...A.weak, ['rok', 'Кар. Выбери улики, которые указывают именно на него. Не больше трёх.']], step2, d)
+      talk([...A.weak, ['', 'Улик не хватает. Но правда уже рядом — и её больше нельзя спрятать.']], () => finish(false), d)
+    }
+    upd()
+  }
+  const finish = strong => {
+    S.acc[d] = { who: A.answer, strong, miss: st.miss }
+    if (strong && !st.miss) S.virt.insight = (S.virt.insight || 0) + 1
+    save(); talk(A.right, done, d)
+  }
+  step1()
 }
 function pathHtml() {
   const hard = chapters.filter((c, d) => c.choice && S.choice[d] !== undefined && c.choice.a[S.choice[d]]?.[3]?.cost).length
