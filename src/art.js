@@ -62,6 +62,96 @@ export const people = {
     <rect x="36" y="48" width="48" height="20" rx="9" fill="#fff3d1" ${S}/>
     <rect x="41" y="52" width="38" height="12" rx="6" fill="#5fe9d6"/>
     <path d="M46 62l6-8M60 62l6-8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`) },
+  inspector: { name: 'Инспектор Снегирёв', color: '#ff8f8f', art: svg('0 0 120 120', `
+    <circle cx="60" cy="60" r="56" fill="#3b2233"/>
+    <path d="M18 116c4-26 20-40 42-40s38 14 42 40z" fill="#2c4a7a" ${S}/>
+    <path d="M44 84q16 14 32 0v32H44z" fill="#e5484d" ${S}/>
+    <circle cx="60" cy="96" r="3" fill="#ffcb5c"/><circle cx="60" cy="106" r="3" fill="#ffcb5c"/>
+    <circle cx="60" cy="58" r="23" fill="#f6dcc5" ${S}/>
+    <circle cx="45" cy="66" r="6" fill="#ff8f8f" opacity=".8"/><circle cx="75" cy="66" r="6" fill="#ff8f8f" opacity=".8"/>
+    <path d="M34 42q26-20 52 0l2 6H32z" fill="#1d3557" ${S}/><path d="M30 46h60l-4 7H34z" fill="#0b1528"/>
+    <circle cx="60" cy="38" r="5" fill="#ffcb5c" ${S}/>
+    <circle cx="51" cy="58" r="3" fill="#0b1528"/><circle cx="69" cy="58" r="3" fill="#0b1528"/>
+    <path d="M46 52l9 2M74 52l-9 2" stroke="#0b1528" stroke-width="3" stroke-linecap="round"/>
+    <path d="M47 71q7-6 13 0q6-6 13 0q-7 5-13 1q-6 4-13-1z" fill="#6b4a33" ${S}/>`) },
+  mayor: { name: 'Мэр Курантов', color: '#ffd27a', art: svg('0 0 120 120', `
+    <circle cx="60" cy="60" r="56" fill="#2a2440"/>
+    <path d="M18 116c4-26 20-38 42-38s38 12 42 38z" fill="#3a2f5c" ${S}/>
+    <path d="M42 82q18 22 36 0" fill="none" stroke="#ffcb5c" stroke-width="4"/><circle cx="60" cy="100" r="7" fill="#ffcb5c" ${S}/>
+    <circle cx="60" cy="62" r="24" fill="#f3d2b8" ${S}/>
+    <path d="M36 60q-2 14 8 18M84 60q2 14-8 18" fill="none" stroke="#8a8a96" stroke-width="6" stroke-linecap="round"/>
+    <rect x="40" y="14" width="40" height="30" rx="3" fill="#121826" ${S}/><path d="M30 44h60" stroke="#121826" stroke-width="7" stroke-linecap="round"/>
+    <rect x="40" y="34" width="40" height="6" fill="#c0392b"/>
+    <circle cx="51" cy="62" r="3" fill="#0b1528"/><circle cx="69" cy="62" r="3" fill="#0b1528"/>
+    <path d="M52 74q8 4 16 0" fill="none" stroke="#0b1528" stroke-width="3" stroke-linecap="round"/>`) },
+  varvara: { name: 'Тётя Варя', color: '#ffb2a1', art: svg('0 0 120 120', `
+    <circle cx="60" cy="60" r="56" fill="#3d2222"/>
+    <path d="M18 116c4-26 20-38 42-38s38 12 42 38z" fill="#7a3b2e" ${S}/>
+    <path d="M38 96h44v20H38z" fill="#fff3d1" ${S}/>
+    <path d="M30 64c0-26 14-40 30-40s30 14 30 40l-8 14H38z" fill="#d6453d" ${S}/>
+    <circle cx="44" cy="40" r="3" fill="#fff"/><circle cx="70" cy="34" r="3" fill="#fff"/><circle cx="80" cy="52" r="3" fill="#fff"/><circle cx="40" cy="58" r="3" fill="#fff"/>
+    <circle cx="60" cy="62" r="20" fill="#f6dcc5" ${S}/>
+    <circle cx="47" cy="68" r="5" fill="#ff8f8f" opacity=".8"/><circle cx="73" cy="68" r="5" fill="#ff8f8f" opacity=".8"/>
+    <circle cx="52" cy="60" r="3" fill="#0b1528"/><circle cx="68" cy="60" r="3" fill="#0b1528"/>
+    <path d="M51 71q9 7 18 0" fill="none" stroke="#0b1528" stroke-width="3" stroke-linecap="round"/>`) },
+  niels: { name: 'Капитан Нильс', color: '#9fd3ff', art: svg('0 0 120 120', `
+    <circle cx="60" cy="60" r="56" fill="#13283f"/>
+    <path d="M18 116c4-26 20-38 42-38s38 12 42 38z" fill="#1d2f4d" ${S}/>
+    <circle cx="50" cy="96" r="3" fill="#ffcb5c"/><circle cx="70" cy="96" r="3" fill="#ffcb5c"/><circle cx="50" cy="108" r="3" fill="#ffcb5c"/><circle cx="70" cy="108" r="3" fill="#ffcb5c"/>
+    <circle cx="60" cy="58" r="22" fill="#eac3a4" ${S}/>
+    <path d="M38 62q2 26 22 26t22-26q-6 8-22 8t-22-8z" fill="#d9dde6" ${S}/>
+    <path d="M34 40q26-14 52 0v8H34z" fill="#f4f6fb" ${S}/><path d="M32 46h56l-3 6H35z" fill="#0b1528"/>
+    <path d="M54 38h12" stroke="#ffcb5c" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="51" cy="58" r="3" fill="#0b1528"/><circle cx="69" cy="58" r="3" fill="#0b1528"/>
+    <path d="M74 76h14v-6" fill="none" stroke="#6b4a33" stroke-width="4" stroke-linecap="round"/>`) },
+  vera: { name: 'Астроном Вера', color: '#c9b6ff', art: svg('0 0 120 120', `
+    <circle cx="60" cy="60" r="56" fill="#1b1838"/>
+    <circle cx="26" cy="30" r="2" fill="#fff"/><circle cx="92" cy="24" r="2" fill="#fff"/><circle cx="98" cy="54" r="1.6" fill="#fff"/>
+    <path d="M18 116c4-26 20-38 42-38s38 12 42 38z" fill="#4b3f8f" ${S}/>
+    <path d="M60 92l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffcb5c"/>
+    <circle cx="60" cy="26" r="11" fill="#3a2418" ${S}/>
+    <path d="M36 62c0-20 10-30 24-30s24 10 24 30v14H36z" fill="#3a2418" ${S}/>
+    <circle cx="60" cy="58" r="20" fill="#f6dcc5" ${S}/>
+    <circle cx="51" cy="58" r="7" fill="none" stroke="#0b1528" stroke-width="3"/><circle cx="69" cy="58" r="7" fill="none" stroke="#0b1528" stroke-width="3"/><path d="M58 58h4" stroke="#0b1528" stroke-width="3"/>
+    <circle cx="51" cy="58" r="2.4" fill="#0b1528"/><circle cx="69" cy="58" r="2.4" fill="#0b1528"/>
+    <path d="M53 69q7 5 14 0" fill="none" stroke="#0b1528" stroke-width="3" stroke-linecap="round"/>`) },
+  zoya: { name: 'Проводница Зоя', color: '#7df9e4', art: svg('0 0 120 120', `
+    <circle cx="60" cy="60" r="56" fill="#102a2e"/>
+    <path d="M18 116c4-26 20-38 42-38s38 12 42 38z" fill="#1f5f63" ${S}/>
+    <path d="M48 80l12 12 12-12" fill="#ff6a3d" ${S}/>
+    <path d="M36 58c0-18 10-28 24-28s24 10 24 28l4 20H32z" fill="#a8552c" ${S}/>
+    <circle cx="60" cy="60" r="20" fill="#f6dcc5" ${S}/>
+    <path d="M38 42q22-16 44 0v6H38z" fill="#1f5f63" ${S}/><path d="M36 46h48l-3 5H39z" fill="#0b1528"/><circle cx="60" cy="38" r="4" fill="#ffcb5c"/>
+    <circle cx="52" cy="60" r="3" fill="#0b1528"/><circle cx="68" cy="60" r="3" fill="#0b1528"/>
+    <path d="M52 70q8 6 16 0" fill="none" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>`) },
+  lev: { name: 'Библиотекарь Лев', color: '#e8d5a8', art: svg('0 0 120 120', `
+    <circle cx="60" cy="60" r="56" fill="#2b2118"/>
+    <path d="M18 116c4-26 20-38 42-38s38 12 42 38z" fill="#5a4630" ${S}/>
+    <path d="M50 84l10 6 10-6-10 8z" fill="#c0392b" ${S}/><path d="M48 80l12 8 12-8v10l-12-2-12 2z" fill="#c0392b" ${S}/>
+    <circle cx="60" cy="56" r="23" fill="#f0d0b4" ${S}/>
+    <path d="M36 56q-4-16 8-20M84 56q4-16-8-20" fill="none" stroke="#eef1f6" stroke-width="7" stroke-linecap="round"/>
+    <path d="M44 60h12M64 60h12" stroke="#0b1528" stroke-width="3" stroke-linecap="round"/>
+    <path d="M42 58q8 10 16 0M62 58q8 10 16 0" fill="none" stroke="#c9a24a" stroke-width="2.5"/>
+    <path d="M50 46l8 2M70 46l-8 2" stroke="#eef1f6" stroke-width="3" stroke-linecap="round"/>
+    <path d="M54 72q6 3 12 0" fill="none" stroke="#0b1528" stroke-width="3" stroke-linecap="round"/>`) },
+  stepan: { name: 'Степаныч', color: '#d8f1ff', art: svg('0 0 120 120', `
+    <circle cx="60" cy="60" r="56" fill="#16324f"/>
+    <circle cx="60" cy="104" r="30" fill="#f4f8ff" ${S}/>
+    <path d="M36 82q24 10 48 0l-2 8q-22 8-44 0z" fill="#c0392b" ${S}/>
+    <circle cx="60" cy="58" r="22" fill="#f4f8ff" ${S}/>
+    <path d="M42 40l4-18h28l4 18z" fill="#7b8794" ${S}/>
+    <circle cx="52" cy="56" r="3" fill="#0b1528"/><circle cx="68" cy="56" r="3" fill="#0b1528"/>
+    <path d="M60 62l18 4-18 3z" fill="#ff8a3d" ${S}/>
+    <circle cx="50" cy="72" r="2" fill="#0b1528"/><circle cx="56" cy="75" r="2" fill="#0b1528"/><circle cx="63" cy="75" r="2" fill="#0b1528"/><circle cx="69" cy="72" r="2" fill="#0b1528"/>`) },
+  olga: { name: 'Смотрительница Ольга', color: '#ffe08a', art: svg('0 0 120 120', `
+    <circle cx="60" cy="60" r="56" fill="#1a2a3a"/>
+    <path d="M18 116c4-26 20-38 42-38s38 12 42 38z" fill="#2f5d50" ${S}/>
+    <path d="M78 70q10 16 4 34" fill="none" stroke="#e3b04b" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="60" cy="60" r="21" fill="#f6dcc5" ${S}/>
+    <path d="M36 54q0-28 24-28t24 28q-6-8-24-8t-24 8z" fill="#c9504a" ${S}/>
+    <path d="M38 50h44" stroke="#fff3d1" stroke-width="4"/><circle cx="60" cy="24" r="6" fill="#fff3d1" ${S}/>
+    <circle cx="52" cy="60" r="3" fill="#0b1528"/><circle cx="68" cy="60" r="3" fill="#0b1528"/>
+    <path d="M53 70q7 5 14 0" fill="none" stroke="#0b1528" stroke-width="3" stroke-linecap="round"/>`) },
   radio: { name: 'Голос в рации', color: '#7df9e4', art: svg('0 0 120 120', `
     <circle cx="60" cy="60" r="56" fill="#13283f"/>
     <rect x="40" y="34" width="40" height="66" rx="8" fill="#2c3e63" ${S}/>

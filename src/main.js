@@ -6,7 +6,7 @@ import { Chess } from 'chess.js'
 import { Chessground } from '@lichess-org/chessground'
 import css from './ui.css'
 import { days, position } from './days.js'
-import { chapters, virtues, afterGame, endings, ending } from './story.js'
+import { chapters, virtues, afterGame, endings, ending, suspects } from './story.js'
 import { people, ornament, gift, star } from './art.js'
 import * as L from './lite.js'
 import { bestMove, forcesMate, toughestReply } from './ai.js'
@@ -29,7 +29,7 @@ async function engineMove(ch, mode) {
 }
 
 // ---------- состояние ----------
-const KEY = 'ice.64.v2'
+const KEY = 'ice.64.detective'
 const blank = () => ({ name: '', stars: {}, pos: {}, done: {}, choice: {}, virt: { guard: 0, word: 0, mentor: 0, peace: 0 }, sound: true, game: null, final: null, notes: [] })
 let S = blank(), canStore = true
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}) } catch {}
@@ -194,17 +194,18 @@ const emotion = (t,i) => /боюсь|проигры|проиграл|ошиб|п
 const musicIcon=()=>`<svg role="img" aria-label="${S.sound?'Выключить звук':'Включить звук'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9H8L13 5V19L8 15H4Z" fill="currentColor"/>${S.sound?'<path d="M16 9Q18.6 12 16 15M19 6Q24 12 19 18"/>':'<path d="M16 10L21 15M21 10L16 15"/>'}</svg>`
 const light=(x,y,j=0)=>`<i class="spark" style="left:${x}%;top:${y}%;animation-delay:-${j*.49}s"></i>`
 
+const CAST = ['rok','tema','master','metel','inspector','mayor']
 function home() {
   page(`<div class="hero"><div class="art">${picture(square)}${flakes}${light(63,8)}${light(49,25,2)}</div>
   <div class="copy">
     <small class="date"><i></i>31 декабря <span>✦</span> 23:59</small>
-    <h1>Нулевая <span>минута</span></h1>
+    <h1>Дело <span>нулевой минуты</span></h1>
     <p>Снег летит вверх. Часы застыли за минуту до полуночи. Уже 64-й раз подряд.</p>
-    <p>Сыграй партию, которая вернёт городу Новый год.</p>
-    <div class="join"><input id="name" aria-label="Твой позывной" maxlength="18" placeholder="Твой позывной" autocomplete="off">${go('start','Начать квест')}</div>
+    <p>Кто остановил время? Расследуй дело ход за ходом и верни городу Новый год.</p>
+    <div class="join"><input id="name" aria-label="Позывной сыщика" maxlength="18" placeholder="Позывной сыщика" autocomplete="off">${go('start','Начать расследование')}</div>
   </div></div>
-  <div class="cast">${['rok','tema','master','metel'].map((k,i)=>`<button data-a="hero${i}"><span class="face">${face(k)}</span><span><b>${people[k].name}</b><em>${['Механический ворон','Младший брат','Хранитель часов','Тайный соперник'][i]}</em></span></button>`).join('')}</div>`, 'intro')
-  ;['rok','tema','master','metel'].forEach((k,i)=>acts['hero'+i]=()=>pop(`<div class="center"><span class="face big">${face(k,[3,1,0,0][i])}</span><h2>${people[k].name}</h2><p>${['Кар! Левое крыло заводное, правое — для рукопожатий. А красную кнопку под крылом лучше не трогай.','Возьми меня с собой! Я уже знаю, как ходит конь. Ну… почти. Покажешь?','Дед оставил для тебя тетрадь. Встретимся в башне, когда выучишь ходы всех фигур.','В новогоднюю ночь никто не должен проиграть. Даже если для этого придётся навсегда остановить часы.'][i]}</p></div>`,'К команде'))
+  <div class="cast">${CAST.map((k,i)=>`<button data-a="hero${i}"><span class="face">${face(k)}</span><span><b>${people[k].name}</b><em>${['Напарник-ворон','Юный репортёр','Хранитель часов','Главный подозреваемый','Городская полиция','Мэр города'][i]}</em></span></button>`).join('')}</div>`, 'intro')
+  ;CAST.forEach((k,i)=>acts['hero'+i]=()=>pop(`<div class="center"><span class="face big">${face(k,[3,1,0,0,0,0][i])}</span><h2>${people[k].name}</h2><p>${['Кар! Левое крыло заводное, правое — для рукопожатий. А красную кнопку под крылом лучше не трогай.','Тёма, «Вестник Квадратного города». Мне нужна сенсация! Буду записывать каждую улику. А можно я тоже буду допрашивать подозреваемых?','Я храню часы шестьдесят четыре года. И кое-что знаю об этой минуте. Приходи в башню, когда выучишь ходы всех фигур.','В новогоднюю ночь никто не должен проиграть. Даже если для этого придётся навсегда остановить часы.','Инспектор Снегирёв. Шестьдесят три раза раскрывал это дело. Шестьдесят три раза — не того. Но в этот раз я уверен!','Мэр Курантов. Я абсолютно ни при чём! И вообще, у меня речь. Где моя речь?'][i]}</p></div>`,'К команде'))
 }
 const beads = [[50,17],[41,30],[59,30],[33,43],[50,44],[67,43],[25,57],[42,58],[58,58],[75,57],[19,71],[39,73],[61,73],[81,71]]
 function map() {
@@ -223,7 +224,7 @@ function map() {
       <p>${S.final?endings[S.final.ending].head:ready?'Итог сохранён. Осталось разобрать два момента.':days[k].topic}</p>
       ${S.final?go('ending','Открыть диплом'):go('day'+k, ready?'К разбору →':(S.pos[k]||k===LAST&&S.game)?'Продолжить →':'Начать день →')}
     </div></div>
-    <div class="actions">${weak.length?btn('workshop',`Ошибки · ${weak.length}`):''}${btn('practice','Свободная игра')}${btn('manual','Справочник')}${btn('path','Мой путь')}</div>
+    <div class="actions">${weak.length?btn('workshop',`Ошибки · ${weak.length}`):''}${btn('case','🔎 Материалы дела')}${btn('practice','Свободная игра')}${btn('manual','Справочник')}${btn('path','Мой путь')}</div>
     <div class="days">${days.map((d,i)=>`<button data-a="day${i}" ${unlocked(i)?'':'disabled'} class="${S.done[i]?'ok':''}"><b>${i+1}</b><span>${chapters[i].place}<i>${d.topic}</i></span><em>${i===LAST?(S.done[i]?'★':''):S.done[i]?dayMark(i):starsOf(i)+' ★'}</em></button>`).join('')}</div>
   </div></div>`, 'map')
 }
@@ -310,7 +311,8 @@ function reward(d,again=false){
    <div class="seal">${ornament(d,'done')}</div></div>
    <div class="letter"><small>${chapters[d].date} · Огонёк ${d+1} из 14</small>
     <h2>${title}</h2><p>${line}</p>
-    <div class="signal"><b>Вечером с семьёй</b><br>${chapters[d].home}</div>
+    ${chapters[d].clue?`<div class="clue"><small>🔎 Улика № ${d+1}</small><b>${chapters[d].clue[0]}</b><p>${chapters[d].clue[1]}</p></div>`:''}
+    <div class="signal"><b>Задание на вечер</b><br>${chapters[d].home}</div>
     ${!d&&!S.final?`<details class="secret"><summary>Письмо себе в Новый год</summary><p>Что ты хочешь научиться делать в новом году? Тёма спрячет записку в шар до полуночи.</p><textarea id="wish" maxlength="160" placeholder="В новом году я хочу…" aria-label="Записка себе">${esc(S.wish||'')}</textarea><div id="sealed"></div></details>`:''}
     <div class="actions">${go('map',again?'К ёлке':'Зажечь огонёк →')}${btn('extras','Задания дня')}</div>
     <p class="muted">Основной маршрут · ${starsNow} из ${core[d].filter(i=>counted(days[d].steps[i])).length*3} ★</p>
@@ -597,7 +599,7 @@ function route() {
     cap ? sfx.capture() : sfx.move()
     if (gifts?.includes(t) && !got.has(t)) { got.add(t); sfx.bells() }
     const left = T.eat ? [...liteB.values()].some(p => p.c === 'b') : got.size < gifts.length
-    if (!left) { draw(); mistakes = moveCount <= opt ? 0 : moveCount <= opt + 2 ? 1 : 2; return success(`${T.why || ''} Ты справился за ${moveCount} ${word(moveCount)}. Самый короткий путь — ${opt}.`) }
+    if (!left) { draw(); mistakes = moveCount <= opt ? 0 : moveCount <= opt + 2 ? 1 : 2; return success(`${T.why || ''} Готово за ${moveCount} ${word(moveCount)}. Самый короткий путь — ${opt}.`) }
     if (moveCount >= limit) { draw(); return fail(`Ходы закончились. Самый короткий путь — ${opt} ${word(opt)}. Попробуй ещё раз.`) }
     draw()
   }
@@ -666,7 +668,7 @@ function play() {
   function check() {
     if(T.win==='stop'){
       const last=ch.history({verbose:true}).at(-1)
-      if(last?.color==='w' && last.captured==='p') return success('Ты догнал пешку и спас партию. На доске два короля, поэтому ничья. Задание выполнено!'), true
+      if(last?.color==='w' && last.captured==='p') return success('Пешка поймана, партия спасена. На доске два короля, поэтому ничья. Задание выполнено!'), true
       if(last?.color==='b' && last.promotion) return fail('Пешка успела превратиться. Войди в квадрат пешки и иди к полю превращения по диагонали.'), true
     }
     const mat = c => ch.board().flat().filter(p => p && p.color === c && p.type !== 'k')
@@ -683,7 +685,7 @@ function play() {
       const minors = ['b1', 'g1'].filter(s => !at('n', s)).length + ['c1', 'f1'].filter(s => !at('b', s)).length
       const castled = ch.history({verbose:true}).some(m=>m.color==='w'&&m.san.startsWith('O-O'))
       const val = c => bd.filter(p => p.color === c).reduce((a, p) => a + ({ p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 })[p.type], 0)
-      if (val('w') < val('b') - 1) return fail('Ты потерял материал. В дебюте не оставляй фигуры без защиты!'), true
+      if (val('w') < val('b') - 1) return fail('Материал потерян. В дебюте не оставляй фигуры без защиты!'), true
       if (minors >= 3 && castled) return openPlan(ch), true
       if (n >= limit && ch.turn() === 'w') return fail(`За ${limit} ходов не получилось. Выведено лёгких фигур: ${minors} из 3${castled ? '' : ', рокировки нет'}.`), true
       return false
@@ -880,7 +882,7 @@ function finalGame() {
   if (!g.over && ch.turn() === 'b') botTurn()
 }
 function resultText(ch) {
-  if (ch.isCheckmate()) return ch.turn() === 'b' ? 'Мат! Ты победил' : 'Мат. Победил Илья'
+  if (ch.isCheckmate()) return ch.turn() === 'b' ? 'Мат! Победа за тобой' : 'Мат. Победил Илья'
   if (ch.isStalemate()) return 'Пат. Ничья'
   if (ch.isThreefoldRepetition()) return 'Троекратное повторение. Ничья'
   if (ch.isInsufficientMaterial()) return 'Мат невозможен. Ничья'
@@ -927,10 +929,10 @@ function openPlan(ch){
 function mentor(){
   T={orient:'black'}
   const ch=chessFrom('>e4 e5 Bc4 Nc6 Qh5')
-  page(frame(`<small>Тетрадь деда · Твоя очередь учить</small>
+  page(frame(`<small>Дело № 63 · Твоя очередь учить</small>
    <div class="teacher"><span class="face">${face('tema',1)}</span><b>Тёма</b></div>
    <h2>А если конём?</h2><p>«Смотри, я сейчас выведу коня и нападу на ферзя. Здорово придумал?»</p>
-   <div class="signal" id="goal">Вы играете чёрными. Что ты объяснишь брату?</div>
+   <div class="signal" id="goal">Вы играете чёрными. Что ты объяснишь Тёме?</div>
    <div id="feedback" aria-live="polite"></div><div class="choices" id="answers">
    ${btn('little0','Конь не может перепрыгивать через пешки')}${btn('little1','Ферзь со слоном успеют поставить мат на f7')}${btn('little2','Всё верно. Ферзю придётся отступить')}</div>`),'task')
   chessBoard(ch,null,false)
@@ -982,11 +984,11 @@ function training(repeat=false){
   }
   function finish(early=false){
     if(!early&&ch.isCheckmate()&&ch.turn()==='b')mateFx()
-    g.over=true;g.result=early?'Тренировка завершена':ch.isCheckmate()?(ch.turn()==='b'?'Ты выиграл у Рока':'Рок выиграл'):'Ничья'
+    g.over=true;g.result=early?'Тренировка завершена':ch.isCheckmate()?(ch.turn()==='b'?'Победа над Роком':'Рок выиграл'):'Ничья'
     ch.setHeader('Result',early?'*':ch.isCheckmate()?(ch.turn()==='b'?'1-0':'0-1'):'1/2-1/2')
     g.pgn=ch.pgn();save()
     chessBoard(ch,null,false)
-    tell(g.result,early?'Все три остановки пройдены. Какой ответ Рока тебя удивил? Вспомни его перед следующей игрой.':'Ты доиграл партию. Какой ответ Рока тебя удивил? Вспомни его перед следующей игрой.')
+    tell(g.result,early?'Все три остановки пройдены. Какой ответ Рока тебя удивил? Вспомни его перед следующей игрой.':'Партия доиграна. Какой ответ Рока тебя удивил? Вспомни его перед следующей игрой.')
     box.innerHTML=g.answers.map((x,i)=>`<div class="moment"><b>Остановка ${i+1}</b><br>${esc(x.text)}</div>`).join('')
     $('#tools').innerHTML=(g.shake?go('endtrain',repeat?'К ёлке':'Вернуться к Тёме →'):go('shakerok','🤝 Пожать руку Року'))+btn('trainpgn','Партия PGN')
     acts.shakerok=()=>{g.shake=true;save();msg('Рок протягивает крыло: «Спасибо за игру, напарник!» После партии соперники жмут руки — кто бы ни выиграл.',true);$('#tools').innerHTML=go('endtrain',repeat?'К ёлке':'Вернуться к Тёме →')+btn('trainpgn','Партия PGN')}
@@ -1013,7 +1015,7 @@ function training(repeat=false){
         g.last='Рок сыграл. '+moveWords(m)+'.'
         if(g.stop){
           const p=g.stop
-          g.last=(p.predict===m.lan?'Ты предугадал ход! ':'Ты ожидал другой ход. ')+g.last
+          g.last=(p.predict===m.lan?'Прогноз точный! ':'Прогноз был другим. ')+g.last
           g.answers.push({fen:p.fen,question:'Ход '+(p.ply/2+1)+'.',text:p.risk+'. План — '+p.plan.toLowerCase()+'. '+p.move+'. Прогноз — '+p.guess+'. Ответ — '+moveWords(m)+'.'})
           delete g.stop
         }
@@ -1112,8 +1114,8 @@ function review(){
   const index=retry?replayIndex:spots[i], m=h[index]
   const ch=new Chess(m.before)
   T={orient:'white'}
-  const q=i===0?(m.captured?(m.color==='w'?'Что изменится после твоего взятия? Может ли соперник взять в ответ?':'Кто под ударом? Как ты мог защитить эту фигуру ходом раньше?'):m.san.startsWith('O-O')?'Что изменит рокировка для короля и ладьи?':'Какой план ты выбрал в начале партии? Какие фигуры тебе понадобятся?')
-    :mat?(last.color==='w'?'Почему после твоего хода короля уже нельзя спасти?':'На доске момент перед матом. Какую угрозу ты мог заметить ходом раньше?')
+  const q=i===0?(m.captured?(m.color==='w'?'Что изменится после твоего взятия? Может ли соперник взять в ответ?':'Кто под ударом? Как можно было защитить эту фигуру ходом раньше?'):m.san.startsWith('O-O')?'Что изменит рокировка для короля и ладьи?':'Какой план был в начале партии? Какие фигуры тебе понадобятся?')
+    :mat?(last.color==='w'?'Почему после твоего хода короля уже нельзя спасти?':'На доске момент перед матом. Какую угрозу можно было заметить ходом раньше?')
     :game.isStalemate()?'Почему после последнего хода получился пат? Чем он отличается от мата?':game.isThreefoldRepetition()?'Какая позиция повторилась? Как можно было выйти из повторения?':game.isInsufficientMaterial()?'Каких фигур после этого хода не хватит для мата?':'Почему партия закончилась вничью?'
   page(frame(`<small>Разбор · ${retry?'Другой вариант':'Позиция '+(i+1)+' из 2'}</small>
    <h2>${retry?'Переиграй один ход':i?esc(g.text):'Вспомни свой план'}</h2>
@@ -1136,7 +1138,7 @@ function review(){
     render()
   } else {
     const attempt=x=>{
-      if(x.lan===m.lan){msg('Так ты сыграл в партии. Найди ещё один ход.');return chessBoard(ch,attempt)}
+      if(x.lan===m.lan){msg('Этот ход был в партии. Найди ещё один ход.');return chessBoard(ch,attempt)}
       ch.move(x.lan);chessBoard(ch,null,false);moveSound(ch,x)
       ref.other=x.lan;ref.version=moveWords(x);save()
       msg('Твой вариант — '+ref.version+'. Чем он тебе нравится?',true)
@@ -1188,18 +1190,26 @@ function drawCert(E) {
   const t = (s, y, size, color, font = 'Ice,Arial', weight = '') => { a.fillStyle = color; a.font = `${weight} ${size}px ${font}`; a.fillText(s, 800, y, 1400) }
   t(SCHOOL.toUpperCase(), 190, 34, '#7df9e4')
   t('ДИПЛОМ', 330, 140, '#ffffff')
-  t('ТАЙНА 64 КЛЕТОК · НУЛЕВАЯ МИНУТА', 400, 40, '#7df9e4')
+  t('ТАЙНА 64 КЛЕТОК · ДЕЛО НУЛЕВОЙ МИНУТЫ', 400, 40, '#7df9e4')
   t('вручается', 480, 34, '#cfe0ff', 'Arial')
   t(S.name || 'Участник', 590, 120, '#ffcb5c', 'Arial', 'bold')
-  t(`за прохождение шахматного квеста: 14 дней, ${solved()} испытаний, ${totalStars()} ★`, 680, 38, '#ffffff', 'Arial')
+  t(`за раскрытие дела: 14 дней, ${solved()} испытаний, ${totalStars()} ★`, 680, 38, '#ffffff', 'Arial')
   t('и финальную партию, доигранную до конца', 735, 38, '#ffffff', 'Arial')
   t('ЗВАНИЕ: ' + E.title.toUpperCase(), 850, 64, '#ffcb5c')
   t(S.final?.date || '', 1000, 32, '#7df9e4', 'Arial', 'bold')
   $('#cert').src = $('#dl').href = c.toDataURL()
 }
+function caseFile() {
+  const done = d => !!S.done[d]
+  const cl = chapters.map((c, d) => done(d) && c.clue ? `<div class="clue"><small>Улика № ${d + 1} · ${c.place}</small><b>${c.clue[0]}</b><p>${c.clue[1]}</p></div>` : '').join('')
+  const sus = suspects.filter(x => done(x.from)).map(x => { const p = people[x.who], v = done(x.verdict)
+    return `<div class="suspect ${v ? 'closed' : ''}"><span class="face">${x.who === 'hero' ? p.art : face(x.who)}</span><div><b>${x.who === 'hero' ? 'Сыщик ' + name() : p.name}</b><p>${x.why}</p>${v ? `<p class="verdict">${x.end}</p>` : ''}</div></div>` }).join('')
+  pop(`<h2>🔎 Дело нулевой минуты</h2><p class="muted">Улики и подозреваемые появляются по мере расследования.</p>
+  ${sus ? `<h3>Подозреваемые</h3>${sus}` : ''}${cl ? `<h3>Улики</h3>${cl}` : '<p>Пока улик нет. Начни с первого дня.</p>'}`)
+}
 function pathHtml() {
   const hard = chapters.filter((c, d) => c.choice && S.choice[d] !== undefined && c.choice.a[S.choice[d]]?.[3]?.cost).length
-  return (hard ? `<p class="muted">Трудных поступков: <b>${hard}</b>. Ты выбирал правильное, даже когда это чего-то стоило.</p>` : '') + Object.entries(virtues).map(([k, v]) => `<div><b>${v.icon} ${v.name}</b><span>${'●'.repeat(S.virt[k])}${'○'.repeat(Math.max(0, 5 - S.virt[k]))}</span><i>${v.text}</i></div>`).join('')
+  return (hard ? `<p class="muted">Трудных поступков: <b>${hard}</b>. Правильный выбор, даже когда он чего-то стоил.</p>` : '') + Object.entries(virtues).map(([k, v]) => `<div><b>${v.icon} ${v.name}</b><span>${'●'.repeat(S.virt[k])}${'○'.repeat(Math.max(0, 5 - S.virt[k]))}</span><i>${v.text}</i></div>`).join('')
 }
 
 // ---------- свободная игра ----------
@@ -1245,7 +1255,7 @@ function manual() {
 }
 function file(data, type, n) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 8000) }
 function report() {
-  const lines = [`${TITLE} — итоги квеста`, `Ученик: ${S.name}`, `${SCHOOL}`, '', `Испытаний: ${solved()} из ${TOTAL}, звёзд: ${totalStars()} из ${TOTAL * 3}`, '']
+  const lines = [`${TITLE} — итоги квеста`, `Сыщик: ${S.name}`, `${SCHOOL}`, '', `Испытаний: ${solved()} из ${TOTAL}, звёзд: ${totalStars()} из ${TOTAL * 3}`, '']
   days.forEach((d, k) => lines.push(`День ${k + 1} (${chapters[k].date}, ${d.topic}): ${starsOf(k)} из ${tasksOf(k).length * 3} ★${chapters[k].choice && S.choice[k] !== undefined ? ' · выбор: ' + chapters[k].choice.a[S.choice[k]][0] : ''}`))
   lines.push('', 'Ценности: ' + Object.entries(virtues).map(([k, v]) => `${v.name} ${S.virt[k]}`).join(', '))
   if (S.final) lines.push('Концовка: ' + endings[S.final.ending].title)
@@ -1255,14 +1265,14 @@ function report() {
   for(const g of [S.training,S.repeat].filter(Boolean)){
     lines.push('', 'Тренировочная партия',...g.answers.map(x=>x.question+' '+x.text+' ('+x.fen+')'),g.pgn||'Не завершена')
   }
-  if (S.notes.length) lines.push('', 'Разбор партии (ответы ученика):', ...S.notes.map(n => '  — ' + n))
+  if (S.notes.length) lines.push('', 'Разбор партии (ответы сыщика):', ...S.notes.map(n => '  — ' + n))
   if (S.game?.pgn) lines.push('', `Финальная партия (уровень ${LEVELS[S.game.level][0]}): ${S.game.text}`, S.game.pgn)
   file(lines.join('\n'), 'text/plain', 'Report.txt')
 }
 
 // ---------- действия ----------
 const acts = {
-  home, map, manual, practice, workshop, report,
+  home, map, manual, practice, workshop, report, case: caseFile,
   start() { S.name = $('#name').value.trim() || 'Север'; save(); sfx.bells(); openDay(0) },
   close() {},
   audio() { S.sound = !S.sound; sound(S.sound); save(); $('[data-a=audio]').innerHTML=musicIcon(); score.enable(S.sound); sfx.tap() },

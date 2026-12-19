@@ -17,8 +17,8 @@ subprocess.run([str(R / 'node_modules/.bin/esbuild'), str(S / 'main.js'), '--bun
 js = (D / 'app.min.js').read_text().replace('</script', '<\\/script')
 lic = ('/* Тайна 64 клеток. GPL-3.0-or-later (с AGPL-3.0-or-later частями). Chessground 10.5.0 (GPL-3.0-or-later), chess.js 1.4.0 (BSD-2), '
        'фигуры Cburnett (CC BY-SA 3.0), звуки lila (AGPL-3.0-or-later), шрифты Playfair Display, Oswald (OFL), задачи Lichess (CC0), Stockfish (GPL-3.0). Исходники: https://github.com/savelyevalexandr82-web/Kwest */')
-stub = '<div style="padding:25px;background:#10213d;color:white;font:18px Arial">Тайна 64 клеток · Нулевая минута<br>Для запуска откройте страницу в браузере с JavaScript.</div><div id="zero64"></div>'
-(D / 'Minute.html').write_text('<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Нулевая минута • Тайна 64 клеток</title><body style="margin:0">'
+stub = '<div style="padding:25px;background:#10213d;color:white;font:18px Arial">Тайна 64 клеток · Дело нулевой минуты<br>Для запуска откройте страницу в браузере с JavaScript.</div><div id="zero64"></div>'
+(D / 'Minute.html').write_text('<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Дело нулевой минуты • Тайна 64 клеток</title><body style="margin:0">'
                                + stub + '<script>' + lic + js + '</script></body></html>')
 payload = base64.b64encode(gzip.compress((lic + js).encode(), 9, mtime=0)).decode()
 (D / 'Minute-T123.txt').write_text(stub + '<script>' + lic + '(async()=>{let h=document.getElementById("zero64");try{let src=Uint8Array.from(atob("' + payload
