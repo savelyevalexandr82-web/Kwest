@@ -146,6 +146,7 @@ function mergeProgress(o) {
   const g = o.game
   if (g && (!S.game || (g.over && !S.game.over) || (g.over === S.game.over && (g.moves?.length || 0) > (S.game.moves?.length || 0)))) S.game = g
   if (o.final && !S.final) S.final = o.final
+  if (o.oldgame) S.oldgame = true
   if (!S.notes?.length && o.notes?.length) S.notes = o.notes
   if (S.final) for (let k = 0; k < days.length; k++) S.done[k] = true
   save()
@@ -154,6 +155,7 @@ function mergeProgress(o) {
 // ---------- диалоги ----------
 const fill = s => String(s).replace(/\{name\}/g, S.name || 'напарник')
 function talk(lines, done, day = 0) {
+  if (!lines?.length) return done()
   let i = 0
   page(`<div class="talk"><div class="scene">${placeArt(day)}</div><div class="locator"><small>${S.game?.over&&day===LAST?'00:00':chapters[day].date}</small><b>${chapters[day].place}</b></div><div class="bubble"><div class="who"></div><p class="say"></p><div class="actions">${btn('skip', 'Пропустить')}${go('next', 'Дальше →')}</div></div></div>`, 'story')
   const e = epoch
@@ -257,10 +259,13 @@ function dayMenu(d){
   const grid=main=>days[d].steps.map((t,i)=>core[d].includes(i)===main?`<button data-a="re${i}" class="${t.t==='demo'?'demo':''}">${t.t==='demo'?'▶':stars(S.stars[tid(d,i)]||0)}<span>${esc(t.title)}</span></button>`:'').join('')
   page(`<article class="panel center"><small>${chapters[d].date} · ${chapters[d].place}</small><h2>${days[d].topic}</h2>
     <p class="muted daynote">День пройден. Здесь можно перечитать историю дня, снова открыть открытку с огоньком и перерешать любое задание, чтобы собрать все звёзды.</p>
-    <div class="actions">${go('map','← К ёлке')}${btn('postcard','Открытка дня')}${btn('replaystory','Перечитать историю')}${d===10?btn('retrain',S.repeat&&!S.repeat.over?'Продолжить тренировку':'Новая тренировка'):''}</div>
+    <div class="actions">${go('map','← К ёлке')}${btn('postcard','Открытка дня')}${btn('replaystory','Перечитать историю')}${d===10?btn('retrain',S.repeat&&!S.repeat.over?'Продолжить тренировку':'Новая тренировка'):''}${chapters[d].probe?btn('reprobe','🔎 Эксперимент'):''}${chapters[d].star?btn('restar',S.ev[chapters[d].star.ev]?'⭐ Дело со звёздочкой ✓':'⭐ Дело со звёздочкой'):''}</div>
     ${grid(false)?`<h3 class="sub">Сокровища дня · по желанию</h3><div class="steps">${grid(false)}</div>`:''}
     <h3 class="sub">Задания дня</h3><div class="steps">${grid(true)}</div></article>`)
   acts.postcard=()=>reward(d,true)
+  const P=chapters[d].probe, St=chapters[d].star
+  if(P) acts.reprobe=()=>storyTask(d,P.task,'🔎 Следственный эксперимент',()=>S.ev[P.ev]?dayMenu(d):gain(P.ev,d,P.found,()=>dayMenu(d)))
+  if(St) acts.restar=()=>storyTask(d,St.task,'⭐ Дело со звёздочкой',()=>S.ev[St.ev]?dayMenu(d):gain(St.ev,d,St.found,()=>dayMenu(d)))
   acts.retrain=()=>{if(!S.repeat||S.repeat.over)S.repeat={moves:[],answers:[]}; save(); training(true)}
 }
 
@@ -284,7 +289,27 @@ function nextTask() {
 function finishDay() {
   if (D===10 && !S.training?.over) return S.coached ? training() : mentor()
   const ch = chapters[D], d = D
-  talk(ch.outro, () => ch.accuse && !S.acc[d] ? accuse(d, () => choose(d)) : choose(d), d)
+  const rest = () => talk(ch.outro, () => ch.accuse && !S.acc[d] ? accuse(d, () => choose(d)) : choose(d), d)
+  probe(d, () => starCase(d, rest))
+}
+// Сюжетная задача вне программы дня (цена поступка, эксперимент, дело со звёздочкой)
+function storyTask(d, t, label, after) { queue = [{ d, i: -1, story: true, task: t, label, after }]; qi = 0; warm = false; task(d, -1) }
+const gain = (id, d, lines, done) => { S.ev[id] = 1; save(); sfx.bells(); talk([...lines, ['', `🔎 Новая улика в «Материалах дела»: «${evidence[id].title}».`]], done, d) }
+// Следственный эксперимент: улику добывают шахматным ходом
+function probe(d, done) {
+  const p = chapters[d].probe
+  if (!p || S.ev[p.ev]) return done()
+  talk(p.lead, () => storyTask(d, p.task, '🔎 Следственный эксперимент', () => gain(p.ev, d, p.found, done)), d)
+}
+// Дело со звёздочкой: трудная задача по желанию
+function starCase(d, done) {
+  const s = chapters[d].star
+  if (!s || S.ev[s.ev] || S.starSkip?.[d]) return done()
+  page(`<article class="panel center starcase"><small>${chapters[d].date} · ${chapters[d].place}</small><div class="bigstar">⭐</div><h2>Дело со звёздочкой</h2><h3>${s.title}</h3><p>${fill(s.text)}</p>
+    <p class="muted">Трудная задача — для тех, кто любит посложнее. Награда — дополнительная улика. Можно пропустить и вернуться позже из меню дня.</p>
+    <div class="actions">${go('startake', 'Взяться за дело')}${btn('starskip', 'Пропустить')}</div></article>`, 'story')
+  acts.startake = () => storyTask(d, s.task, '⭐ Дело со звёздочкой', () => gain(s.ev, d, s.found, done))
+  acts.starskip = () => { S.starSkip ??= {}; S.starSkip[d] = 1; save(); done() }
 }
 // Выбор дня. Вариант: [текст, ценность | null, реплики, { cost: 'подпись цены', star: true, task: задание, again: 'реплика перед повтором' }]
 // Ценность null — соблазнительный, но неверный поступок: показываем последствия и даём поступить иначе.
@@ -316,7 +341,7 @@ function reward(d,again=false){
    <div class="seal">${ornament(d,'done')}</div></div>
    <div class="letter"><small>${chapters[d].date} · Огонёк ${d+1} из 14</small>
     <h2>${title}</h2><p>${line}</p>
-    ${chapters[d].clue?`<div class="clue"><small>🔎 Улика дня</small><b>${chapters[d].clue[0]}</b><p>${chapters[d].clue[1]}</p></div>`:''}${dayEv(d).map(e=>`<div class="clue earned"><small>🔎 Добытая улика</small><b>${e.title}</b><p>${e.text}</p></div>`).join('')}
+    ${chapters[d].clue?`<div class="clue"><small>🔎 Улика дня</small><b>${chapters[d].clue[0]}</b><p>${chapters[d].clue[1]}</p></div>`:''}${dayEv(d).map(e=>`<div class="clue earned"><small>🔎 ${evKind(e)}</small><b>${e.title}</b><p>${e.text}</p></div>`).join('')}
     <div class="signal"><b>Задание на вечер</b><br>${chapters[d].home}</div>
     ${!d&&!S.final?`<details class="secret"><summary>Письмо себе в Новый год</summary><p>Что ты хочешь научиться делать в новом году? Тёма спрячет записку в шар до полуночи.</p><textarea id="wish" maxlength="160" placeholder="В новом году я хочу…" aria-label="Записка себе">${esc(S.wish||'')}</textarea><div id="sealed"></div></details>`:''}
     <div class="actions">${go('map',again?'К ёлке':'Зажечь огонёк →')}${btn('extras','Задания дня')}</div>
@@ -335,7 +360,7 @@ function frame(side) {
 }
 function header(d, i) {
   const q = queue[qi], list = queue.filter(x => !x.single)
-  if (q.story) return `<small>${chapters[D].date} · Цена поступка</small>`
+  if (q.story) return `<small>${chapters[D].date} · ${q.label || 'Цена поступка'}</small>`
   const dots = q.single ? '' : `<div class="dots">${list.map((x, k) => `<i class="${k < qi ? 'past' : k === qi ? 'cur' : ''} ${x.warm ? 'w' : ''} ${days[x.d].steps[x.i].boss ? 'boss' : ''}"></i>`).join('')}</div>`
   const t = days[d].steps[i]
   const label = q.single ? (core[d].includes(i)?'Повторение':'Дополнительное задание') : warm ? 'Разминка · повторение' : t.boss ? 'Испытание дня · без подсказок' : t.t === 'demo' ? 'Показ' : `Задание ${core[d].filter(j=>j<=i && counted(days[d].steps[j])).length} из ${core[d].filter(j=>counted(days[d].steps[j])).length}`
@@ -594,7 +619,7 @@ function route() {
   }
   function deco() {
     const d = $('.deco')
-    d.innerHTML = (gifts || []).filter(g => !got.has(g)).map(g => { const [x, y] = L.xy(g); return `<i style="left:${x * 12.5}%;top:${(7 - y) * 12.5}%">${gift}</i>` }).join('')
+    d.innerHTML = (gifts || []).filter(g => !got.has(g)).map(g => { const [x, y] = L.xy(g); return `<i style="left:${x * 12.5}%;top:${(7 - y) * 12.5}%">${T.icon || gift}</i>` }).join('')
     $('#under').innerHTML = `<div class="counter">Ходов: <b>${moveCount}</b> из ${limit} · ${T.eat ? 'осталось фигур: ' + [...liteB.values()].filter(p => p.c === 'b').length : 'подарков: ' + got.size + ' из ' + gifts.length}</div>`
   }
   function step(f, t) {
@@ -831,7 +856,13 @@ function finalIntro() {
   if(S.final) return diploma()
   if(S.game?.over) return S.game.midnight?afterFinal():midnightShow()
   if(S.game) return finalGame()
-  talk(chapters[LAST].intro, finalLevel, LAST)
+  talk(chapters[LAST].intro, oldGame, LAST)
+}
+// Та самая партия: Платон отпускает ферзя, игрок делает ответ за Илью
+function oldGame() {
+  const o = chapters[LAST].oldgame
+  if (!o || S.oldgame) return finalLevel()
+  talk(o.lead, () => storyTask(LAST, o.task, 'Финал 64 года назад', () => { S.oldgame = true; save(); talk(o.found, finalLevel, LAST) }), LAST)
 }
 function finalLevel() {
   page(`<article class="panel center"><div class="face big">${face('ilya',2)}</div><small>13 января · Главная площадь</small><h2>Финальная партия</h2><p>Ты играешь белыми. Отменить ход нельзя. Кнопки «Сначала» больше нет. Любой результат засчитывается, если партия доиграна до конца.</p>
@@ -1209,20 +1240,22 @@ function drawCert(E) {
   $('#cert').src = $('#dl').href = c.toDataURL()
 }
 // ---------- расследование ----------
-const evAll = (upto = LAST) => [
+// Улики дня — только пройденных дней до upto; добытые — до дня обвинения включительно
+const evAll = (upto = LAST, cur = LAST) => [
   ...chapters.map((c, k) => k <= upto && c.clue && S.done[k] ? { id: 'd' + k, day: k, title: c.clue[0], text: c.clue[1], base: true } : null).filter(Boolean),
-  ...Object.entries(evidence).filter(([id]) => S.ev[id]).map(([id, e]) => ({ id, ...e }))
-].sort((a, b) => a.day - b.day || (a.base ? -1 : 1))
-const dayEv = d => { const x = chapters[d].choice?.a[S.choice[d]]?.[3]?.ev; return x && evidence[x] ? [evidence[x]] : [] }
+  ...Object.entries(evidence).filter(([id, e]) => S.ev[id] && e.day <= cur).map(([id, e]) => ({ id, ...e }))
+].sort((a, b) => a.day - b.day || (a.base ? -1 : b.base ? 1 : 0))
+const evKind = e => e.base ? 'улика дня' : e.kind === 'probe' ? 'эксперимент' : e.kind === 'star' ? '⭐ дело со звёздочкой' : 'добытая улика'
+const dayEv = d => { const x = chapters[d].choice?.a[S.choice[d]]?.[3]?.ev; return [x, chapters[d].probe?.ev, chapters[d].star?.ev].filter(k => k && evidence[k] && S.ev[k]).map(k => evidence[k]) }
 const verdictOn = v => typeof v === 'number' ? !!S.done[v] : v.startsWith('ev:') ? !!S.ev[v.slice(3)] : !!S.acc[v.slice(4)]
 const who = k => k === 'hero' ? 'Сыщик ' + name() : people[k].name
 const faceOf = k => k === 'hero' ? people.hero.art : face(k)
 function caseFile() {
   const sus = suspects.filter(x => S.done[x.from]).map(x => { const v = verdictOn(x.verdict)
     return `<div class="suspect ${v ? 'closed' : ''}"><span class="face">${faceOf(x.who)}</span><div><b>${who(x.who)}</b><p>${x.why}</p>${v ? `<p class="verdict">${x.end}</p>` : ''}</div></div>` }).join('')
-  const ev = evAll().map(e => `<div class="clue ${e.base ? '' : 'earned'}"><small>${chapters[e.day].date} · ${e.base ? 'улика дня' : 'добытая улика'}</small><b>${e.title}</b><p>${e.text}</p></div>`).join('')
+  const ev = evAll().map(e => `<div class="clue ${e.base ? '' : 'earned'}"><small>${chapters[e.day].date} · ${evKind(e)}</small><b>${e.title}</b><p>${e.text}</p></div>`).join('')
   const n = Object.keys(evidence).length, got = Object.keys(evidence).filter(k => S.ev[k]).length
-  pop(`<h2>🔎 Дело нулевой минуты</h2><p class="muted">Добыто улик: ${got} из ${n}. Некоторые улики достаются только за определённые поступки. Не все улики ведут к правде.</p>
+  pop(`<h2>🔎 Дело нулевой минуты</h2><p class="muted">Добыто улик: ${got} из ${n}. Улики добываются в экспериментах, делах со звёздочкой и за поступки. Не все улики ведут к правде.</p>
   ${sus ? `<h3>Подозреваемые</h3>${sus}` : ''}${ev ? `<h3>Улики</h3>${ev}` : '<p>Пока улик нет. Начни с первого дня.</p>'}`)
 }
 // Сцена обвинения: выбрать подозреваемого, затем до трёх улик.
@@ -1236,20 +1269,21 @@ function accuse(d, done) {
     A.who.forEach(k => acts['acc_' + k] = () => k === A.answer ? step2() : (st.miss++, st.out.push(k), talk(A.wrong[k] || [['inspector', 'Не сходится.']], step1, d)))
   }
   const step2 = () => {
-    const list = evAll(d - 1), pick = new Set()
+    const list = evAll(d - 1, d), pick = new Set()
     page(`<article class="panel accuse"><small>Обвинение · ${who(A.answer)}</small><h2>Чем докажешь?</h2>
-      <p class="muted">Выбери от одной до трёх улик. Нужны те, что действительно указывают на виновного.</p>
+      <p class="muted">Выбери две или три улики. Каждая должна указывать именно на этого человека: лишняя улика разрушит обвинение.</p>
       <div class="evs">${list.map((e, i) => `<button data-a="ev${i}" class="ev"><small>${chapters[e.day].date}</small><b>${e.title}</b><span>${e.text}</span></button>`).join('')}</div>
       <div class="actions" id="evgo"></div></article>`, 'story')
     const upd = () => { $('#evgo').innerHTML = pick.size ? go('present', `Предъявить улики · ${pick.size}`) : '' }
     list.forEach((e, i) => acts['ev' + i] = () => { const b = $(`[data-a=ev${i}]`); if (pick.has(i)) pick.delete(i); else if (pick.size < 3) pick.add(i); b.classList.toggle('on', pick.has(i)); upd() })
     acts.present = () => {
-      const hits = [...pick].filter(i => A.need.includes(list[i].id)).length
-      if (hits >= A.min) return finish(true)
+      const got = [...pick].map(i => list[i]), hits = got.filter(e => A.need.includes(e.id)).length, off = got.filter(e => !A.need.includes(e.id))
+      if (hits >= A.min && !off.length) return finish(true)
       st.weak++
       const more = list.filter(e => A.need.includes(e.id)).length >= A.min
-      if (st.weak < 2 && more) return talk([...A.weak, ['rok', 'Кар. Выбери улики, которые указывают именно на него. Не больше трёх.']], step2, d)
-      talk([...A.weak, ['', 'Улик не хватает. Но правда уже рядом — и её больше нельзя спрятать.']], () => finish(false), d)
+      const why = off.length ? [['inspector', `Улика «${off[0].title}» к этому обвинению не относится. Защита вцепится в неё.`]] : [['inspector', 'Одной улики мало. Нужно хотя бы две, которые сходятся.']]
+      if (st.weak < 3 && more) return talk([...why, ...A.weak, ['rok', 'Кар. Убери лишнее. Только то, что указывает именно на него.']], step2, d)
+      talk([...why, ['', 'Обвинение рассыпалось. Но правда уже рядом — и её больше нельзя спрятать.']], () => finish(false), d)
     }
     upd()
   }
