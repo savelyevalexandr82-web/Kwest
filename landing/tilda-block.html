@@ -1,0 +1,229 @@
+<!-- Лендинг «Тайна 64 клеток» — новогодний шахматный детектив. Вставить целиком в блок T123 на отдельной странице Тильды. -->
+<div class="nq" id="nq">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+.nq{--ink:#f4efe4;--mut:#b9c4d6;--gold:#f2c46d;--gold2:#e7a83d;--deep:#0b1a30;--card:#12253f;--line:#ffffff1c;
+  position:relative;overflow:hidden;background:#0b1a30;color:var(--ink);font:500 17px/1.55 Manrope,Arial,sans-serif;letter-spacing:normal;-webkit-font-smoothing:antialiased;text-align:left}
+.nq *{box-sizing:border-box}
+.nq a{color:inherit}
+.nq .nq-btn-main{color:#2a1a05}
+.nq-wrap{position:relative;max-width:1180px;margin:0 auto;padding:0 28px;z-index:2}
+.nq-snow{position:absolute;inset:0;pointer-events:none;z-index:1;background-image:radial-gradient(2px 2px at 20% 30%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 20%,#fff8 50%,transparent 51%),radial-gradient(2px 2px at 40% 80%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 65%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 10% 70%,#fff8 50%,transparent 51%);background-size:340px 340px;animation:nq-snow 18s linear infinite}
+@keyframes nq-snow{to{background-position:0 340px,0 340px,0 340px,0 340px,0 340px}}
+@media (prefers-reduced-motion:reduce){.nq-snow{animation:none}}
+.nq-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:17px 30px;font:800 18px/1.2 Manrope,Arial,sans-serif;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.nq-btn:hover{transform:translateY(-2px)}
+.nq-btn-main{background:linear-gradient(180deg,#ffe3a1,#f2b84f);color:#2a1a05;box-shadow:0 5px 0 #b9741f,0 14px 30px #f2b84f40}
+.nq-btn-ghost{background:#ffffff12;color:var(--ink);border:1px solid #ffffff33}
+.nq-kicker{display:inline-flex;align-items:center;gap:10px;color:var(--gold);font:800 13px/1.2 Manrope,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.nq-kicker:before{content:"";width:28px;height:2px;background:var(--gold)}
+
+/* ЭКРАН 1 */
+.nq-hero{position:relative;min-height:100vh;padding:22px 0 56px;display:flex;flex-direction:column}
+.nq-bg{position:absolute;inset:0;z-index:0;background:url(https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@90b61834bd/src/artwork/square.webp) center 30%/cover no-repeat}
+.nq-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1a30 0%,#0b1a30f2 34%,#0b1a3099 60%,#0b1a3033 100%),linear-gradient(0deg,#0b1a30 0%,transparent 30%)}
+.nq-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-left:var(--nq-menu,0)}
+.nq-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.nq-logo i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;border:1px solid #f2c46d66;font-style:normal;font-size:22px;color:var(--gold)}
+.nq-logo span{font:800 19px/1.15 'Playfair Display',Georgia,serif}
+.nq-logo small{display:block;font:600 12.5px/1.3 Manrope,Arial,sans-serif;color:var(--mut)}
+.nq-nav .nq-btn{padding:12px 22px;font-size:15px;box-shadow:0 4px 0 #b9741f}
+.nq-hero-grid{flex:1;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;margin-top:28px}
+.nq-h1{margin:16px 0 18px;font:800 clamp(40px,5.6vw,70px)/1.02 'Playfair Display',Georgia,serif;letter-spacing:-.01em;text-shadow:0 2px 18px #0008}
+.nq-h1 em{display:block;color:var(--gold);font-style:italic}
+.nq-sub{max-width:560px;margin:0 0 26px;font-size:19px;color:#e6ebf3}
+.nq-cta{display:flex;align-items:center;flex-wrap:wrap;gap:16px 22px}
+.nq-cta small{color:var(--mut);font-size:14px;line-height:1.35}
+.nq-facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.nq-facts span{display:inline-flex;align-items:baseline;gap:7px;padding:9px 15px;border-radius:14px;background:#0b1a30b3;border:1px solid var(--line);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:14.5px;color:#dbe3ee}
+.nq-facts b{font:800 20px/1 'Playfair Display',Georgia,serif;color:var(--gold)}
+.nq-art{position:relative;justify-self:center;width:min(100%,380px);margin-top:70px}
+.nq-phone{position:relative;border-radius:38px;padding:10px;background:linear-gradient(160deg,#2b3d5c,#0d1a2e);box-shadow:0 30px 70px #000a,inset 0 0 0 1px #ffffff2a;transform:rotate(3deg)}
+.nq-phone img{display:block;width:100%;height:auto;border-radius:29px}
+.nq-phone2{position:absolute;width:56%;left:-30%;bottom:-6%;transform:rotate(-7deg);padding:7px;border-radius:28px}
+.nq-phone2 img{border-radius:22px}
+.nq-say{position:absolute;right:-6%;top:-5%;z-index:3;display:flex;align-items:center;gap:10px;max-width:265px;padding:11px 14px 11px 11px;border-radius:20px 20px 20px 6px;background:#fffaf0;color:#1d2a40;font:600 14.5px/1.35 Manrope,Arial,sans-serif;box-shadow:0 12px 30px #0007;animation:nq-bob 4s ease-in-out infinite}
+.nq-say img{width:52px;height:52px;border-radius:50%;flex:none;object-fit:cover}
+@keyframes nq-bob{50%{transform:translateY(-6px)}}
+.nq-down{display:block;width:max-content;margin:34px auto 0;color:var(--mut);font-size:14px;text-decoration:none}
+.nq-down:after{content:"";display:block;width:10px;height:10px;margin:8px auto 0;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg);animation:nq-bob 2s infinite}
+
+/* ЭКРАН 2 */
+.nq-buy{position:relative;padding:80px 0 70px;background:radial-gradient(1000px 500px at 50% 0%,#1b3a63 0%,transparent 70%),#0b1a30}
+.nq-buy-head{text-align:center;max-width:760px;margin:0 auto 34px}
+.nq-h2{margin:14px 0 12px;font:800 clamp(32px,4vw,48px)/1.08 'Playfair Display',Georgia,serif}
+.nq-buy-head p{margin:0;color:var(--mut);font-size:18px}
+.nq-gets{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 34px}
+.nq-gets div{padding:18px;border-radius:20px;background:#ffffff0b;border:1px solid var(--line)}
+.nq-gets b{display:block;margin-bottom:4px;font:800 17px/1.25 Manrope,Arial,sans-serif;color:#fff}
+.nq-gets span{font-size:14.5px;line-height:1.45;color:var(--mut)}
+.nq-gets i{display:block;font-style:normal;font-size:26px;margin-bottom:8px}
+.nq-plans{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:960px;margin:0 auto}
+.nq-plan{position:relative;display:flex;flex-direction:column;padding:30px;border-radius:28px;background:linear-gradient(180deg,#17304f,#102440);border:1px solid #ffffff22;box-shadow:0 20px 50px #0006}
+.nq-plan.hot{border:2px solid var(--gold);background:linear-gradient(180deg,#22385a,#13284a)}
+.nq-badge{position:absolute;top:-14px;left:30px;padding:6px 14px;border-radius:999px;background:var(--gold);color:#2a1a05;font:800 12.5px/1.2 Manrope,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.nq-plan h3{margin:0 0 4px;font:800 26px/1.15 'Playfair Display',Georgia,serif}
+.nq-plan .for{margin:0 0 16px;color:var(--mut);font-size:15px}
+.nq-price{display:flex;align-items:baseline;gap:6px;margin:0 0 18px}
+.nq-price b{font:800 50px/1 'Playfair Display',Georgia,serif;color:var(--gold)}
+.nq-price span{font:800 24px/1 Manrope,Arial,sans-serif;color:var(--gold)}
+.nq-plan ul{list-style:none;margin:0 0 24px;padding:0;flex:1}
+.nq-plan li{position:relative;padding:7px 0 7px 32px;font-size:16px;line-height:1.4}
+.nq-plan li:before{content:"";position:absolute;left:0;top:8px;width:21px;height:21px;border-radius:50%;background:#f2c46d26 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23f2c46d' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/17px no-repeat}
+.nq-plan li.plus{font-weight:700;color:#fff}
+.nq-plan .nq-btn{width:100%}
+.nq-secure{margin:18px auto 0;text-align:center;color:var(--mut);font-size:14px}
+.nq-secure a{color:var(--gold)}
+.nq-author{display:flex;align-items:center;gap:18px;max-width:960px;margin:30px auto 0;padding:20px 24px;border-radius:22px;background:#ffffff0b;border:1px solid var(--line)}
+.nq-author img{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #f2c46d88}
+.nq-author h4{margin:0 0 3px;font:800 18px/1.3 Manrope,Arial,sans-serif}
+.nq-author p{margin:0;color:var(--mut);font-size:15px}
+.nq-author a{color:var(--gold)}
+.nq-note{max-width:960px;margin:16px auto 0;text-align:center;color:#8ea0ba;font-size:13.5px}
+.nq-modal{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;background:#050c18cc}
+.nq-modal.on{display:flex}
+.nq-modal div{max-width:420px;padding:30px;border-radius:24px;background:#12253f;border:1px solid #f2c46d55;text-align:center;box-shadow:0 30px 70px #000a}
+.nq-modal h3{margin:6px 0 10px;font:800 26px/1.2 'Playfair Display',Georgia,serif}
+.nq-modal p{margin:0 0 20px;color:var(--mut)}
+.nq-modal i{font-style:normal;font-size:40px}
+
+@media (max-width:900px){
+  .nq{font-size:16px}
+  .nq-wrap{padding:0 18px}
+  .nq-hero{min-height:auto;padding:14px 0 40px}
+  .nq-bg{background-position:68% 0;background-size:auto 64%}
+  .nq-bg:after{background:linear-gradient(180deg,#0b1a3000 0%,#0b1a3066 26%,#0b1a30 52%)}
+  .nq-hero-grid{grid-template-columns:1fr;gap:34px;margin-top:190px}
+  .nq-nav .nq-btn{display:none}
+  .nq-logo span{font-size:17px}
+  .nq-sub{font-size:17px}
+  .nq-cta .nq-btn{width:100%}
+  .nq-cta small{width:100%;text-align:center}
+  .nq-art{width:min(62%,260px);margin:44px auto 0 30%}
+  .nq-say{right:auto;left:-44%;top:-16%;max-width:230px;font-size:13.5px}
+  .nq-say img{width:44px;height:44px}
+  .nq-down{display:none}
+  .nq-buy{padding:54px 0 46px}
+  .nq-gets{grid-template-columns:1fr 1fr;gap:10px}
+  .nq-gets div{padding:14px}
+  .nq-gets span{display:none}
+  .nq-gets b{margin:0;font-size:15px}
+  .nq-gets i{font-size:22px;margin-bottom:4px}
+  .nq-plans{grid-template-columns:1fr;gap:26px}
+  .nq-plan{padding:26px 20px}
+  .nq-author{flex-direction:column;text-align:center}
+}
+</style>
+
+<!-- ЭКРАН 1: ЗАВЯЗКА -->
+<header class="nq-hero">
+  <div class="nq-bg" role="img" aria-label="Механический ворон Рок на снежном коне, за ним часовая башня и ёлка"></div>
+  <div class="nq-snow"></div>
+  <div class="nq-wrap" style="width:100%">
+    <nav class="nq-nav">
+      <a class="nq-logo" href="#nq"><i>♞</i><span>Тайна 64 клеток<small>новогодний шахматный детектив</small></span></a>
+      <a class="nq-btn nq-btn-main" href="#nq-buy" data-go="nav">Начать · 1 490 ₽</a>
+    </nav>
+  </div>
+  <div class="nq-wrap nq-hero-grid">
+    <div>
+      <div class="nq-kicker">Шахматы с нуля · 14 зимних дней</div>
+      <h1 class="nq-h1">Кто остановил <em>Новый год?</em></h1>
+      <p class="nq-sub">31 декабря, 23:59. Снег летит вверх, а часы на башне застыли за минуту до праздника. Стань сыщиком: решай шахматные задачи, собирай улики и верни городу Новый год.</p>
+      <div class="nq-cta">
+        <a class="nq-btn nq-btn-main" href="#nq-buy" data-go="hero">Начать расследование <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <small>Для детей и взрослых · можно с нуля<br>Играть в браузере на телефоне и компьютере</small>
+      </div>
+      <div class="nq-facts"><span><b>14</b>дней</span><span><b>237</b>заданий</span><span><b>13</b>улик</span><span><b>6</b>концовок</span></div>
+    </div>
+    <div class="nq-art">
+      <div class="nq-say"><img src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@90b61834bd/src/artwork/face3.webp" alt="Ворон Рок" width="52" height="52">Кар! Я Рок, твой напарник. Решишь задачу — получишь улику!</div>
+      <div class="nq-phone"><img src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@90b61834bd/landing/img/phone-map.webp" alt="Карта квеста: ёлка с шарами-днями" width="540" height="919" fetchpriority="high"></div>
+      <div class="nq-phone nq-phone2"><img src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@90b61834bd/landing/img/phone-task.webp" alt="Задание на шахматной доске с гирляндой" width="540" height="919" loading="lazy"></div>
+    </div>
+  </div>
+  <a class="nq-down" href="#nq-buy" data-go="down">Что внутри и цены</a>
+</header>
+
+<!-- ЭКРАН 2: ЧТО ВНУТРИ + ТАРИФЫ -->
+<section class="nq-buy" id="nq-buy">
+  <div class="nq-snow" style="opacity:.6"></div>
+  <div class="nq-wrap">
+    <div class="nq-buy-head">
+      <div class="nq-kicker">Расследование начинается</div>
+      <h2 class="nq-h2">Новое хобби в&nbsp;подарок к&nbsp;празднику</h2>
+      <p>От «где поле e4» до настоящей партии — через детектив, который хочется пройти до конца.</p>
+    </div>
+    <div class="nq-gets">
+      <div><i>🔎</i><b>Улики добываются шахматами</b><span>Решил задачу — нашёл улику. Собрал улики — называешь виновного.</span></div>
+      <div><i>🎄</i><b>14 зимних локаций</b><span>Каток, ярмарка, маяк, ледяной дворец. Музыка, снег, гирлянды на доске.</span></div>
+      <div><i>🧠</i><b>Без зубрёжки</b><span>Ходы словами и стрелками. Подсказки и пропуск — застрять невозможно.</span></div>
+      <div><i>🏆</i><b>Финал и диплом</b><span>Партия с Ильёй на выбор сложности, 6 концовок и диплом с твоим именем.</span></div>
+    </div>
+    <div class="nq-plans">
+      <div class="nq-plan">
+        <h3>Квест</h3>
+        <p class="for">Пройти расследование самостоятельно или всей семьёй</p>
+        <div class="nq-price"><b>1 490</b><span>₽</span></div>
+        <ul>
+          <li>14 дней и 237 заданий: от первого хода до мата в 2 хода</li>
+          <li>13 улик, 6 подозреваемых, 6 концовок</li>
+          <li>39 задач из настоящих партий</li>
+          <li>Финальная партия, свободная игра, диплом</li>
+        </ul>
+        <a class="nq-btn nq-btn-ghost" href="#nq-buy" data-pay="quest">Купить квест</a>
+      </div>
+      <div class="nq-plan hot">
+        <div class="nq-badge">С тренером</div>
+        <h3>Квест + занятие</h3>
+        <p class="for">Для тех, кто хочет разобраться глубже</p>
+        <div class="nq-price"><b>2 990</b><span>₽</span></div>
+        <ul>
+          <li>Всё, что входит в тариф «Квест»</li>
+          <li class="plus">Личное онлайн-занятие с тренером Александром Савельевым</li>
+          <li>Разбор вашей игры и ответы на вопросы</li>
+          <li>План, как развиваться в шахматах дальше</li>
+        </ul>
+        <a class="nq-btn nq-btn-main" href="#nq-buy" data-pay="coach">Купить с занятием</a>
+      </div>
+    </div>
+    <p class="nq-secure">Безопасная оплата картой · <a href="/offer" target="_blank">условия покупки</a></p>
+    <div class="nq-author">
+      <img loading="lazy" src="https://static.tildacdn.com/tila3861-6662-4832-b034-623035643065/author-ava.webp" alt="Александр Савельев" width="72" height="72">
+      <div><h4>Автор — Александр Савельев</h4><p>КМС по шахматам · 25 лет в шахматах · более 5&nbsp;000 проведённых уроков. Есть вопрос? <a href="https://t.me/alex_savelievv" target="_blank" rel="noopener">Напишите в Telegram</a></p></div>
+    </div>
+    <p class="nq-note">Прогресс сохраняется в браузере устройства: проходите квест с одного телефона или компьютера и не в режиме «Инкогнито».</p>
+  </div>
+</section>
+
+<div class="nq-modal" id="nq-modal" role="dialog" aria-modal="true"><div><i>🎄</i><h3>Оплата скоро откроется</h3><p>Мы подключаем приём платежей. Загляните чуть позже или напишите автору в Telegram — подскажем.</p><a class="nq-btn nq-btn-main" href="https://t.me/alex_savelievv" target="_blank" rel="noopener">Написать в Telegram</a><p style="margin:14px 0 0"><a href="#nq-buy" data-close style="color:#b9c4d6">Закрыть</a></p></div></div>
+
+<script>
+(function(){
+  /* Ссылки на оплату (Робокасса). Пока пусто — кнопка показывает окно «Оплата скоро откроется». */
+  var PAY = { quest: "", coach: "" };
+  var root = document.getElementById("nq"); if (!root) return;
+  function goal(id, title){ try { if (window.Tilda && Tilda.sendEventToStatistics) Tilda.sendEventToStatistics("/tilda/detektiv64/" + id + "/", title) } catch (e) {} }
+  var modal = document.getElementById("nq-modal"), buy = document.getElementById("nq-buy");
+  root.addEventListener("click", function(e){
+    var p = e.target.closest("[data-pay]");
+    if (p) { e.preventDefault(); var k = p.dataset.pay; goal("checkout_" + k, "Переход к оплате: " + k); if (PAY[k]) location.href = PAY[k]; else modal.classList.add("on"); return }
+    var g = e.target.closest("[data-go]");
+    if (g) { e.preventDefault(); goal("cta_" + g.dataset.go, "Кнопка к тарифам (" + g.dataset.go + ")"); buy.scrollIntoView({ behavior: "smooth", block: "start" }); return }
+    if (e.target === modal || e.target.closest("[data-close]")) { e.preventDefault(); modal.classList.remove("on") }
+  });
+  /* Кнопка меню сайта закреплена в левом верхнем углу: на телефоне сдвигаем логотип, чтобы она его не закрывала. */
+  function menuGap(){
+    if (!matchMedia("(max-width:900px)").matches) return;
+    for (var el of document.body.querySelectorAll("*")) {
+      if (root.contains(el)) continue;
+      var cs = getComputedStyle(el); if (cs.position !== "fixed") continue;
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.width < 140 && r.height > 0 && r.height < 140 && r.left < 90 && r.top < 140) { root.style.setProperty("--nq-menu", (r.right + 8) + "px"); return }
+    }
+  }
+  [300, 1500].forEach(function(t){ setTimeout(menuGap, t) });
+})();
+</script>
+</div>
