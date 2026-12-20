@@ -10,5 +10,6 @@ const one = (id, t) => {
   out.push({ id, title: t.title, t: t.t, fen, sol: t.sol, line: t.line, mate: t.mate })
 }
 days.forEach((d, k) => d.steps.forEach((t, i) => one(`${k + 1}.${i + 1}`, t)))
+chapters.forEach((c, k) => { for (const w of ['probe', 'star', 'oldgame']) c[w]?.task && one(`${w} ${k}`, c[w].task) })
 chapters.forEach((c, k) => c.choice?.a.forEach((a, j) => a[3]?.task && one(`выбор ${k + 1}.${j + 1}`, a[3].task)))
 console.log(JSON.stringify(out))

@@ -155,7 +155,7 @@ dialog{border-radius:23px;width:min(520px,92vw);max-height:88svh}
 }
 @media(max-width:820px){
   .app{padding:12px}
-  header{margin:0 2px 12px;min-height:40px}
+  header{margin:0 2px 12px;min-height:40px;padding-left:var(--sitemenu,0)}
   .logo{font-size:19px;gap:8px}
   .logo b{font-size:26px}
   .intro header{width:92%;top:12px}

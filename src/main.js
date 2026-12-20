@@ -51,6 +51,21 @@ if(S.final)for(let k=0;k<days.length;k++) S.done[k]=true
 sound(S.sound)
 
 const host = document.querySelector('#zero64'), root = host.attachShadow({ mode: 'open' }), $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)]
+// Кнопка меню сайта (Тильда) закреплена в левом верхнем углу и перекрывает квест на телефоне.
+// Делаем её обычной: она остаётся наверху страницы и уезжает при прокрутке.
+function unpinSiteMenu() {
+  const near = r => r.width > 0 && r.width < 140 && r.height > 0 && r.height < 140 && r.left < 90 && r.top < 140
+  for (const el of document.body.querySelectorAll('*')) {
+    if (el === host || host.contains(el) || el.dataset.z64unpinned) continue
+    const cs = getComputedStyle(el)
+    if (cs.position !== 'fixed' || !near(el.getBoundingClientRect())) continue
+    el.dataset.z64unpinned = '1'
+    el.style.setProperty('position', 'absolute', 'important')
+    el.style.setProperty('top', (parseFloat(cs.top) || 0) + 'px', 'important')
+    host.style.setProperty('--sitemenu', '62px')
+  }
+}
+if (matchMedia('(max-width:820px)').matches) [300, 1500, 4000].forEach(t => setTimeout(unpinSiteMenu, t))
 const ff = css.match(/@font-face\{[^}]+\}/g)?.join('')
 if (ff?.includes('data:font')) { const f = document.createElement('style'); f.textContent = ff; document.head.append(f) }
 root.innerHTML = '<style>' + css + '</style><section class="app"><div id="snow"></div><main></main><dialog></dialog></section>'
