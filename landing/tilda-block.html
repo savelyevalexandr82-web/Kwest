@@ -21,13 +21,13 @@
 
 /* ЭКРАН 1 */
 .nq-hero{position:relative;min-height:100vh;padding:22px 0 56px;display:flex;flex-direction:column}
-.nq-bg{position:absolute;inset:0;z-index:0;background:url(https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0494f5f6fc/landing/img/hero.webp) center 30%/cover no-repeat}
+.nq-bg{position:absolute;inset:0;z-index:0;background:url(https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/landing/img/hero.webp) center 30%/cover no-repeat}
 .nq-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1a30 0%,#0b1a30f2 34%,#0b1a3099 60%,#0b1a3033 100%),linear-gradient(0deg,#0b1a30 0%,transparent 30%)}
 .nq-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-left:var(--nq-menu,0)}
 .nq-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
 .nq-logo i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;border:1px solid #f2c46d66;font-style:normal;font-size:22px;color:var(--gold)}
-.nq-logo span{font:800 19px/1.15 'Playfair Display',Georgia,serif}
-.nq-logo small{display:block;font:600 12.5px/1.3 Manrope,Arial,sans-serif;color:var(--mut)}
+.nq-logo span{font:800 28px/1.1 'Playfair Display',Georgia,serif;text-shadow:0 2px 12px #000a}
+.nq-logo small{display:block;margin-top:4px;font:800 13px/1.3 Manrope,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .nq-nav .nq-btn{padding:12px 22px;font-size:15px;box-shadow:0 4px 0 #b9741f}
 .nq-hero-grid{flex:1;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;margin-top:28px}
 .nq-h1{margin:16px 0 18px;font:800 clamp(40px,5.6vw,70px)/1.02 'Playfair Display',Georgia,serif;letter-spacing:-.01em;text-shadow:0 2px 18px #0008}
@@ -92,11 +92,13 @@
   .nq{font-size:16px}
   .nq-wrap{padding:0 18px}
   .nq-hero{min-height:auto;padding:14px 0 40px}
-  .nq-bg{background-position:68% 0;background-size:auto 64%}
-  .nq-bg:after{background:linear-gradient(180deg,#0b1a3000 0%,#0b1a3066 26%,#0b1a30 52%)}
-  .nq-hero-grid{grid-template-columns:1fr;gap:34px;margin-top:190px}
+  .nq-bg{background-position:62% 0;background-size:auto 380px}
+  .nq-bg:after{background:linear-gradient(180deg,#0b1a3000 0px,#0b1a3000 150px,#0b1a30cc 290px,#0b1a30 380px)}
+  .nq-hero-grid{grid-template-columns:1fr;gap:34px;margin-top:220px}
+  .nq-h1,.nq-sub{text-shadow:0 2px 10px #0b1a30,0 0 24px #0b1a30}
   .nq-nav .nq-btn{display:none}
-  .nq-logo span{font-size:17px}
+  .nq-logo span{font-size:25px}
+  .nq-logo small{font-size:11.5px}
   .nq-sub{font-size:17px}
   .nq-cta .nq-btn{width:100%}
   .nq-cta small{width:100%;text-align:center}
@@ -136,6 +138,36 @@
   .nq-rail figure{flex-basis:78vw}
   .nq-rail img{height:44vw}
 }
+.nq-logo span{display:block}
+.nq-who{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.nq-who div{padding:22px 16px;border-radius:22px;background:#ffffff0b;border:1px solid var(--line);text-align:center}
+.nq-who img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid #f2c46d88;margin-bottom:10px}
+.nq-who b{display:block;margin-bottom:4px;font:800 19px/1.25 Manrope,Arial,sans-serif;color:#fff}
+.nq-who span{font-size:14.5px;line-height:1.45;color:var(--mut)}
+.nq-banner{padding:60px 0 10px;background:#0b1a30}
+.nq-banner-in{position:relative;border-radius:30px;overflow:hidden;box-shadow:0 24px 60px #000a}
+.nq-banner img{display:block;width:100%;height:clamp(240px,40vw,460px);object-fit:cover}
+.nq-banner p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:80px 30px 28px;text-align:center;background:linear-gradient(0deg,#0b1a30e6,transparent);font:800 clamp(28px,4vw,46px)/1.1 'Playfair Display',Georgia,serif}
+.nq-banner em{color:var(--gold)}
+.nq-author{gap:24px;padding:24px 28px}
+.nq-author img{width:96px;height:96px}
+.nq-author small{display:block;color:var(--gold);font:800 12.5px/1.3 Manrope,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.nq-author h4{margin:4px 0 12px;font:800 28px/1.15 'Playfair Display',Georgia,serif}
+.nq-chips{display:flex;flex-wrap:wrap;gap:8px}
+.nq-chips span{padding:8px 14px;border-radius:12px;background:#ffffff10;border:1px solid var(--line);font-size:14px;color:var(--mut)}
+.nq-chips b{margin-right:6px;font:800 17px/1 'Playfair Display',Georgia,serif;color:var(--gold)}
+@media (max-width:900px){
+  .nq-who{grid-template-columns:1fr 1fr;gap:10px}
+  .nq-who div{padding:16px 10px}
+  .nq-who img{width:64px;height:64px}
+  .nq-who b{font-size:16px}
+  .nq-who span{font-size:13.5px}
+  .nq-banner{padding:44px 0 6px}
+  .nq-banner-in{border-radius:22px}
+  .nq-banner p{padding:60px 16px 18px}
+  .nq-chips{justify-content:center}
+  .nq-author h4{font-size:25px}
+}
 </style>
 
 <!-- ЭКРАН 1: ЗАВЯЗКА -->
@@ -144,25 +176,23 @@
   <div class="nq-snow"></div>
   <div class="nq-wrap" style="width:100%">
     <nav class="nq-nav">
-      <a class="nq-logo" href="#nq"><i>♞</i><span>Тайна 64 клеток<small>новогодний шахматный детектив</small></span></a>
+      <a class="nq-logo" href="#nq"><span>Тайна 64 клеток<small>новогодний шахматный детектив</small></span></a>
       <a class="nq-btn nq-btn-main" href="#nq-buy" data-go="nav">Начать · 1 490 ₽</a>
     </nav>
   </div>
   <div class="nq-wrap nq-hero-grid">
     <div>
-      <div class="nq-kicker">Шахматы с нуля · 14 зимних дней</div>
-      <h1 class="nq-h1">Кто остановил <em>Новый год?</em></h1>
+      <h1 class="nq-h1" style="margin-top:0">Кто остановил <em>Новый год?</em></h1>
       <p class="nq-sub">Часы на башне застыли в 23:59. Решай шахматные задачи, находи улики и верни городу праздник. А заодно научись играть в шахматы — с нуля.</p>
       <div class="nq-cta">
         <a class="nq-btn nq-btn-main" href="#nq-buy" data-go="hero">Начать расследование <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <small>Для детей и взрослых<br>Прямо в браузере, без установки</small>
       </div>
       <div class="nq-facts"><span><b>14</b>дней</span><span><b>237</b>заданий</span><span><b>13</b>улик</span><span><b>6</b>концовок</span></div>
     </div>
     <div class="nq-art">
-      <div class="nq-say"><img src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0494f5f6fc/src/artwork/face3.webp" alt="Ворон Рок" width="52" height="52">Кар! Я Рок, твой напарник. Решишь задачу — получишь улику!</div>
-      <div class="nq-phone"><img src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0494f5f6fc/landing/img/phone-map.webp" alt="Карта квеста: ёлка с шарами-днями" width="780" height="1327" fetchpriority="high"></div>
-      <div class="nq-phone nq-phone2"><img src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0494f5f6fc/landing/img/phone-task.webp" alt="Задание на шахматной доске с гирляндой" width="780" height="1327" loading="lazy"></div>
+      <div class="nq-say"><img src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/face3.webp" alt="Ворон Рок" width="52" height="52">Кар! Я Рок, твой напарник. Решишь задачу — получишь улику!</div>
+      <div class="nq-phone"><img src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/landing/img/phone-map.webp" alt="Карта квеста: ёлка с шарами-днями" width="780" height="1327" fetchpriority="high"></div>
+      <div class="nq-phone nq-phone2"><img src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/landing/img/phone-task.webp" alt="Задание на шахматной доске с гирляндой" width="780" height="1327" loading="lazy"></div>
     </div>
   </div>
   <a class="nq-down" href="#nq-get" data-go="down">Что вас ждёт</a>
@@ -173,7 +203,7 @@
   <div class="nq-wrap">
     <div class="nq-head"><div class="nq-kicker">Что вы получите</div><h2 class="nq-h2">Каникулы, после которых остаётся <em>новое хобби</em></h2></div>
     <div class="nq-gets">
-      <div><i>♟</i><b>Научитесь играть</b><span>С нуля до своей первой настоящей партии за 14 дней</span></div>
+      <div><i>♟</i><b>Научитесь играть</b><span>Через 14 дней — своя первая настоящая партия</span></div>
       <div><i>✨</i><b>Новогоднее чудо</b><span>14 вечеров сказки: снег, огни, музыка и загадка</span></div>
       <div><i>🧠</i><b>Острый ум</b><span>Внимание, логика и расчёт — в игре, а не в зубрёжке</span></div>
       <div><i>👨‍👩‍👧</i><b>Время вместе</b><span>Проходите всей семьёй и играйте друг с другом</span></div>
@@ -181,20 +211,36 @@
   </div>
 </section>
 
+<!-- КОМУ ПОДХОДИТ -->
+<section class="nq-sec">
+  <div class="nq-wrap">
+    <div class="nq-head"><div class="nq-kicker">Кому подходит</div><h2 class="nq-h2">Для всех, кто любит <em>загадки</em></h2></div>
+    <div class="nq-who">
+      <div><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/face7.webp" alt="Тёма" width="210" height="210"><b>Детям</b><span>Сказка, в которой каждое задание — шаг к разгадке</span></div>
+      <div><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/face11.webp" alt="Платон" width="210" height="210"><b>Взрослым</b><span>Давно хотели научиться — самое время начать</span></div>
+      <div><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/face3.webp" alt="Рок" width="210" height="210"><b>Семьям</b><span>Общее дело на каникулы вместо телевизора</span></div>
+      <div><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/face15.webp" alt="Илья" width="210" height="210"><b>Кто когда-то играл</b><span>Вспомнить игру и решить задачи посложнее</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- БАННЕР -->
+<section class="nq-banner"><div class="nq-wrap"><div class="nq-banner-in"><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/landing/img/city.webp" alt="Праздничный зимний город под салютом" width="2400" height="1351"><p>14 вечеров <em>зимней сказки</em></p></div></div></section>
+
 <!-- ЭКРАН 3: МОМЕНТЫ ИЗ РАССЛЕДОВАНИЯ -->
 <section class="nq-sec nq-moments">
   <div class="nq-wrap">
     <div class="nq-head"><div class="nq-kicker">Из материалов дела</div><h2 class="nq-h2">Шахматы здесь — <em>инструмент сыщика</em></h2></div>
   </div>
   <div class="nq-rail" tabindex="0" aria-label="Моменты из квеста">
-    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0494f5f6fc/src/artwork/day1.webp" alt="Канатная дорога в гирляндах" width="1600" height="900"><figcaption><b>Поймай мэра на лжи</b>Он клянётся, что шёл «как слон». Но слон так не ходит!</figcaption></figure>
-    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0494f5f6fc/src/artwork/day2.webp" alt="Ледяная ярмарка" width="1600" height="900"><figcaption><b>Следы на снегу</b>Странные отпечатки ведут буквой «Г». Пройди по ним конём.</figcaption></figure>
-    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0494f5f6fc/src/artwork/day0.webp" alt="Площадь с часами на 23:59" width="1600" height="900"><figcaption><b>Шифр из рации</b>Голос диктует клетки — отметь их, и на доске проступит стрелка.</figcaption></figure>
-    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0494f5f6fc/src/artwork/day7.webp" alt="Рождественский каток" width="1600" height="900"><figcaption><b>Сейф под трибуной</b>Код — две клетки. Подсказка: рокировка.</figcaption></figure>
-    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0494f5f6fc/src/artwork/day5.webp" alt="Обсерватория под звёздами" width="1600" height="900"><figcaption><b>Звёздный допрос</b>Звёзды сложились в позицию. Мат или пат? Один свидетель лжёт.</figcaption></figure>
-    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0494f5f6fc/src/artwork/day9.webp" alt="Ледяной мост" width="1600" height="900"><figcaption><b>Мост Метели</b>Пропустит только того, кто решит её задачи.</figcaption></figure>
-    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0494f5f6fc/src/artwork/day4.webp" alt="Часовая мастерская" width="1600" height="900"><figcaption><b>Красная кнопка</b>Что прячет механический ворон под крылом?</figcaption></figure>
-    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0494f5f6fc/src/artwork/day13.webp" alt="Главная площадь, шахматы у ёлки" width="1600" height="900"><figcaption><b>Партия под ёлкой</b>Финал на главной площади. Доиграешь — часы пойдут.</figcaption></figure>
+    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/day0.webp" alt="Площадь с часами на 23:59" width="1600" height="900"><figcaption><b>Шифр из рации</b>Голос диктует клетки — отметь их, и на доске проступит стрелка.</figcaption></figure>
+    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/day1.webp" alt="Канатная дорога в гирляндах" width="1600" height="900"><figcaption><b>Ладья-ледоруб</b>Метлу смотрителя вморозило в лёд. Пробей его ладьёй!</figcaption></figure>
+    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/day2.webp" alt="Ледяная ярмарка" width="1600" height="900"><figcaption><b>Следы на снегу</b>Странные отпечатки ведут буквой «Г». Пройди по ним конём.</figcaption></figure>
+    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/day3.webp" alt="Ледяной порт" width="1600" height="900"><figcaption><b>Пешка-ледокол</b>Доведи её до края моря — и она станет ферзём.</figcaption></figure>
+    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/day5.webp" alt="Обсерватория под звёздами" width="1600" height="900"><figcaption><b>Звёздная загадка</b>Звёзды сложились в шахматную позицию. Что она скрывает?</figcaption></figure>
+    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/day7.webp" alt="Рождественский каток" width="1600" height="900"><figcaption><b>Код от сейфа</b>Замок открывают две клетки. Подсказка: рокировка.</figcaption></figure>
+    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/day11.webp" alt="Маяк" width="1600" height="900"><figcaption><b>Зажги маяк</b>Лампа вспыхнет, если поставишь мат в два хода.</figcaption></figure>
+    <figure><img loading="lazy" src="https://cdn.jsdelivr.net/gh/savelyevalexandr82-web/Kwest@0eaa9decc7/src/artwork/day13.webp" alt="Главная площадь, шахматы у ёлки" width="1600" height="900"><figcaption><b>Партия под ёлкой</b>Финал на главной площади. Доиграешь — часы пойдут.</figcaption></figure>
   </div>
   <div class="nq-wrap"><div class="nq-facts nq-facts-c"><span><b>14</b>локаций</span><span><b>237</b>заданий</span><span><b>13</b>улик</span><span><b>6</b>концовок</span><span><b>15</b>героев</span></div></div>
 </section>
@@ -211,28 +257,28 @@
         <div class="nq-price"><b>1 490</b><span>₽</span></div>
         <ul>
           <li>14 дней расследования</li>
-          <li>Шахматы с нуля до первой партии</li>
-          <li>Финальная партия и диплом</li>
+          <li>От первого хода до настоящей партии</li>
+          <li>13 улик, 6 концовок</li>
         </ul>
-        <a class="nq-btn nq-btn-ghost" href="#nq-buy" data-pay="quest">Купить квест</a>
+        <a class="nq-btn nq-btn-ghost" href="#nq-buy" data-pay="quest">Начать расследование</a>
       </div>
       <div class="nq-plan hot">
         <div class="nq-badge">С тренером</div>
         <h3>Квест + занятие</h3>
-        <p class="for">Чтобы быстрее расти в шахматах</p>
+        <p class="for">Квест и личная встреча с тренером</p>
         <div class="nq-price"><b>2 990</b><span>₽</span></div>
         <ul>
           <li>Всё из тарифа «Квест»</li>
-          <li class="plus">Личное онлайн-занятие с тренером</li>
-          <li>Разбор вашей игры и план развития</li>
+          <li class="plus">Онлайн-занятие с тренером один на один</li>
+          <li>Разбор ваших партий и план, как играть дальше</li>
         </ul>
-        <a class="nq-btn nq-btn-main" href="#nq-buy" data-pay="coach">Купить с занятием</a>
+        <a class="nq-btn nq-btn-main" href="#nq-buy" data-pay="coach">Начать с тренером</a>
       </div>
     </div>
-    <p class="nq-secure">Безопасная оплата картой · <a href="/offer" target="_blank">условия покупки</a></p>
     <div class="nq-author">
-      <img loading="lazy" src="https://static.tildacdn.com/tila3861-6662-4832-b034-623035643065/author-ava.webp" alt="Александр Савельев" width="72" height="72">
-      <div><h4>Автор — Александр Савельев</h4><p>КМС по шахматам · 25 лет в шахматах · 5&nbsp;000+ уроков · <a href="https://t.me/alex_savelievv" target="_blank" rel="noopener">Telegram</a></p></div>
+      <img loading="lazy" src="https://static.tildacdn.com/tila3861-6662-4832-b034-623035643065/author-ava.webp" alt="Александр Савельев" width="120" height="120">
+      <div><small>Автор квеста и ваш тренер</small><h4>Александр Савельев</h4>
+        <div class="nq-chips"><span><b>КМС</b>по шахматам</span><span><b>25 лет</b>в шахматах</span><span><b>5 000+</b>уроков</span></div></div>
     </div>
   </div>
 </section>
