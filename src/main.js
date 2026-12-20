@@ -579,6 +579,9 @@ function move() {
   const rank = m => { const k = String(T.sol).split(' ').indexOf(m.lan); return k < 0 ? 99 : k }
   acts.hint = () => moveHint([...sol].sort((a, b) => rank(a) - rank(b))[0])
 }
+// Ход словами для сообщений («Конь g1 → f3, берёт пешку, шах») и стрелка на доске
+const says = m => { const pn2 = { p: 'Пешка', n: 'Конь', b: 'Слон', r: 'Ладья', q: 'Ферзь', k: 'Король' }; if (m.san?.startsWith('O-O')) return m.san.startsWith('O-O-O') ? 'Длинная рокировка' : 'Короткая рокировка'; const cap = { p: 'пешку', n: 'коня', b: 'слона', r: 'ладью', q: 'ферзя' }[m.captured]; return `${pn2[m.piece]} ${m.from} → ${m.to}${cap ? ', берёт ' + cap : ''}${m.promotion ? ', превращается в ' + { q: 'ферзя', r: 'ладью', b: 'слона', n: 'коня' }[m.promotion] : ''}${m.san?.endsWith('#') ? ', мат' : m.san?.endsWith('+') ? ', шах' : ''}` }
+const arrow = m => api?.setAutoShapes([{ orig: m.from, dest: m.to, brush: 'blue' }])
 function moveHint(m) {
   hints++
   if (hints === 1) { api.setAutoShapes([{ orig: m.from, brush: 'green' }]); msg(`Подсказка: ходи фигурой с поля ${m.from}.`, true) }
@@ -612,8 +615,8 @@ function line() {
     later(() => {
       const r = T.mate ? toughestReply(ch, T.mate - step) : ch.moves({ verbose: true }).find(x => x.lan === script[step * 2 - 1])
       const mv = ch.move(r.lan); moveSound(ch, mv)
-      msg(T.mate ? `Соперник ответил ${mv.san}. Твой ход.` : (T.say?.[step - 1] || `Соперник ответил ${mv.san}. Продолжай!`), true)
-      chessBoard(ch, handler)
+      msg(T.mate ? `Соперник ответил: ${says(mv)}. Твой ход.` : (T.say?.[step - 1] || `Соперник ответил: ${says(mv)}. Продолжай!`), true)
+      chessBoard(ch, handler); arrow(mv)
     }, 650)
   }
   chessBoard(ch, handler)
@@ -845,10 +848,10 @@ function puzzle() {
     moveSound(ch, ch.move(m.lan)); step++
     if (step >= line.length) { chessBoard(ch, () => {}, false); return success((T.why || 'Решено!')) }
     chessBoard(ch, () => {}, false); msg('Верно! Соперник отвечает…', true)
-    later(() => { const mv = ch.move(line[step]); moveSound(ch, mv); step++; msg(`Соперник ответил ${mv.san}. Твой ход.`, true); chessBoard(ch, handler) }, 650)
+    later(() => { const mv = ch.move(line[step]); moveSound(ch, mv); step++; msg(`Соперник ответил: ${says(mv)}. Твой ход.`, true); chessBoard(ch, handler); arrow(mv) }, 650)
   }
   msg('Сейчас соперник сделает ход…', true)
-  later(() => { const mv = ch.move(line[0]); moveSound(ch, mv); msg(`Соперник сыграл ${mv.san}. Твой ход!`, true); chessBoard(ch, handler) }, 900)
+  later(() => { const mv = ch.move(line[0]); moveSound(ch, mv); msg(`Соперник сыграл: ${says(mv)}. Твой ход!`, true); chessBoard(ch, handler); arrow(mv) }, 900)
   acts.hint = () => { const u = line[step]; if (u) moveHint({ from: u.slice(0, 2), to: u.slice(2, 4) }) }
 }
 
@@ -870,7 +873,7 @@ function rooks() {
       const d = dtmBlack(ch)
       if (d === null) { chessBoard(ch, () => {}, false); return fail(ch.isStalemate() ? 'Пат! Оставляй королю хотя бы один ход.' : 'Ладья потеряна! Уводи её на другой край доски, подальше от короля.') }
       chessBoard(ch, () => {}, false); status(d)
-      later(() => { const r = bestDefence(ch); moveSound(ch, ch.move(r.lan)); chessBoard(ch, handler); msg(`Чёрный король ушёл: ${r.san}.`, true) }, 450)
+      later(() => { const r = bestDefence(ch); moveSound(ch, ch.move(r.lan)); chessBoard(ch, handler); msg(`Чёрный король ушёл на ${r.to}.`, true) }, 450)
     }
     chessBoard(ch, handler); msg('Твой ход. Чёрные защищаются идеально.', true)
     acts.hint = () => { const b = bestWhiteMoves(ch); if (b.length) moveHint(b.find(x => x.piece === 'r') || b[0]) }
@@ -942,7 +945,7 @@ function finalGame() {
     later(async () => {
       const e = epoch, r = await rivalMove(ch, g.level)
       if (e !== epoch) return
-      const mv = ch.move(r.lan); moveSound(ch, mv); g.moves.push(mv.lan); save(); draw()
+      const mv = ch.move(r.lan); moveSound(ch, mv); g.moves.push(mv.lan); save(); draw(); arrow(mv)
       if (ch.isGameOver()) return over()
       msg(ch.isCheck() ? 'Шах!' : '', !ch.isCheck())
     }, 450)
