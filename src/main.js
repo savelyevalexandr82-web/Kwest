@@ -1379,7 +1379,7 @@ const acts = {
   setname() { const v = $('#nn').value.trim(); if (v) { S.name = v; save() } $('dialog').close(); map() },
   reset() { pop('<h3>Удалить весь прогресс?</h3><p>Звёзды, выборы и партия будут удалены. Отменить нельзя.</p>' + btn('erase', 'Да, начать с нуля')) },
   erase() { S = blank(); sound(true); score.enable(true); save(); home() },
-  path() { pop(`<h3>Мой путь</h3><p>Твои решения в истории складываются в характер героя. От них зависит концовка — и все концовки хорошие.</p><div class="path">${pathHtml()}</div>`) },
+  path() { pop(`<h3>Мой путь</h3><p>Твои решения в истории складываются в характер героя. От них зависит, какой будет концовка.</p><div class="path">${pathHtml()}</div>`) },
   advance() { nextTask() },
   giveup() {
     const q = queue[qi]; if (!q) return
