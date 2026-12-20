@@ -50,7 +50,7 @@ export function targets(b, s, attacks = false) {
     }
     for (const df of [-1, 1]) {
       const a = sq(f + df, r + d)
-      if (a && (attacks || (b.get(a) && b.get(a).c !== P.c))) out.push(a)
+      if (a && (attacks || (b.get(a) && b.get(a).c !== P.c) || (b.ep && b.ep.sq === a && b.ep.c !== P.c))) out.push(a)
     }
     return out
   }
@@ -82,7 +82,8 @@ export function moves(b, color) {
     if (p.c !== color) continue
     for (const to of targets(b, k)) {
       const last = p.t === 'p' && (to[1] === '8' || to[1] === '1')
-      out.push({ from: k, to, piece: p.t, captured: b.get(to)?.t, promo: last ? 'q' : undefined })
+      const ep = p.t === 'p' && b.ep && b.ep.sq === to && !b.has(to)
+      out.push({ from: k, to, piece: p.t, captured: ep ? 'p' : b.get(to)?.t, promo: last ? 'q' : undefined, ep: ep ? b.ep.victim : undefined })
     }
   }
   return out
@@ -92,6 +93,9 @@ export function apply(b, m) {
   const n = new Map(b), p = n.get(m.from)
   n.delete(m.from)
   n.set(m.to, m.promo ? { c: p.c, t: m.promo, pr: 1 } : p)
+  if (m.ep) n.delete(m.ep)
+  // взятие на проходе: после двойного шага пешки поле, через которое она прошла, можно бить одним ходом
+  n.ep = p.t === 'p' && Math.abs(+m.to[1] - +m.from[1]) === 2 ? { sq: m.from[0] + ((+m.from[1] + +m.to[1]) / 2), victim: m.to, c: p.c } : null
   return n
 }
 
@@ -181,7 +185,7 @@ export function routeOptimum(b, gifts, safe, eat) {
 
 // Подсказка для мини-игры: лучший ход белых. Если на доске только пешки, партия конечна —
 // считаем точно (выигрывающий ход), иначе берём ход поиска глубины 4.
-const solveKey = (b, t) => t + [...b].map(([k, p]) => k + p.c + p.t + (p.pr ? '!' : '')).sort().join()
+const solveKey = (b, t) => t + (b.ep?.sq || '') + [...b].map(([k, p]) => k + p.c + p.t + (p.pr ? '!' : '')).sort().join()
 function solve(b, rule, turn, memo, d = 0) {
   const o = outcome(b, rule, turn); if (o) return o
   const k = solveKey(b, turn); if (memo.has(k)) return memo.get(k)

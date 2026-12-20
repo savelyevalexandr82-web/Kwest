@@ -397,7 +397,7 @@ function task(d, i) {
   T = {...(queue[qi]?.task || days[d].steps[i])}; mistakes = 0; hints = 0; finished = false; marked = []; moveCount = 0
   clearInterval(timerId)
   const tools = T.t === 'demo' ? '' : `<div class="actions" id="tools">${T.boss || ['coord', 'mini'].includes(T.t) || (T.t==='play' && !['mate','stop','develop'].includes(T.win)) ? '' : btn('hint', 'Подсказка')}${btn('retry', 'Сначала')}${btn('manual', 'Правила')}</div>`
-  page(frame(`${header(d, i)}<h2>${esc(T.title)}</h2>${T.text ? `<p>${T.text}</p>` : ''}<div class="signal" id="goal">${T.goal || ''}</div><div id="feedback" aria-live="polite"></div><div id="answers" class="choices"></div>${tools}`), 'task')
+  page(frame(`${header(d, i)}<h2>${esc(T.title)}</h2>${T.text ? `<p>${T.text}</p>` : ''}<div class="signal" id="goal">${T.goal || ''}</div><div id="answers" class="choices"></div><div class="dock"><div id="feedback" aria-live="polite"></div>${tools}</div>`), 'task')
   ;({ demo, tap, move, line, choice, route, mini, play, coord, setup, puzzle, rooks })[T.t]()
   helpTools()
 }
@@ -476,17 +476,18 @@ function demo() {
   let k = -1
   cg({ fen: ch.fen(), orientation: T.orient || 'white', viewOnly: true })
   $('#tools')?.remove()
-  $('#answers').insertAdjacentHTML('afterend', `<div class="actions" id="tools">${go('dstep', 'Показать →')}</div>`)
+  $('.dock').insertAdjacentHTML('beforeend', `<div class="actions" id="tools"><p class="dtext" id="dtext"></p>${go('dstep', 'Показать →')}</div>`)
+  $('#goal').style.display = 'none'
   acts.dstep = () => {
-    if (k >= steps.length - 1) return success()
+    if (k >= steps.length - 1) { success(); return nextTask() }
     const s = steps[++k]
     if (s.m) { const mv = ch.move(s.m); api.set({ fen: ch.fen(), lastMove: [mv.from, mv.to], check: ch.isCheck() }); mv.captured ? sfx.capture() : sfx.move() }
     if (s.fen) { const c2 = chessFrom(s.fen); ch.load(c2.fen()); api.set({ fen: ch.fen(), lastMove: undefined }) }
     api.setAutoShapes([...(s.arrows || '').split(' ').filter(Boolean).map(a => ({ orig: a.slice(0, 2), dest: a.slice(2, 4), brush: a[4] === 'r' ? 'red' : 'green' })), ...(s.marks || '').split(' ').filter(Boolean).map(z => ({ orig: z.slice(0, 2), brush: z[2] === 'r' ? 'red' : 'blue' }))])
-    $('#goal').textContent = s.text
+    $('#dtext').textContent = s.text
     $('[data-a=dstep]').textContent = k === steps.length - 1 ? 'Понятно' : 'Дальше'
   }
-  $('#goal').textContent = T.goal || 'Нажми «Показать», и Рок покажет, как это работает.'
+  $('#dtext').textContent = T.goal || 'Нажми «Показать», и Рок покажет, как это работает.'
 }
 
 // отметить поля
