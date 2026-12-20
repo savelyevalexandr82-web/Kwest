@@ -346,3 +346,13 @@ dialog{border-radius:23px;width:min(520px,92vw);max-height:88svh}
 @keyframes starpulse{50%{transform:scale(1.12) rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){.starcase .bigstar{animation:none}}
 .deco .hoof{display:grid;place-items:center;width:100%;height:100%;font-size:min(7vw,34px);filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.report h3{margin:18px 0 8px;font-size:1.05em}
+.report .tally{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.report .tally div{background:rgba(255,255,255,.06);border-radius:14px;padding:10px 6px;text-align:center}
+.report .tally b{display:block;font-size:1.25em;color:#ffcb5c}
+.report .tally span{font-size:.78em;opacity:.8}
+.report .rows div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:.92em}
+.report .rows em{font-style:normal;color:#ffcb5c;white-space:nowrap}
+.accuse .ev.hinted{outline:2px dashed #ffcb5c;outline-offset:2px}
+.accuse .rokhint:empty{display:none}
+.accuse .rokhint{background:rgba(255,203,92,.12);border-radius:12px;padding:8px 12px;color:#ffe3a3}

@@ -178,3 +178,30 @@ export function routeOptimum(b, gifts, safe, eat) {
   }
   return -1
 }
+
+// Подсказка для мини-игры: лучший ход белых. Если на доске только пешки, партия конечна —
+// считаем точно (выигрывающий ход), иначе берём ход поиска глубины 4.
+const solveKey = (b, t) => t + [...b].map(([k, p]) => k + p.c + p.t + (p.pr ? '!' : '')).sort().join()
+function solve(b, rule, turn, memo, d = 0) {
+  const o = outcome(b, rule, turn); if (o) return o
+  const k = solveKey(b, turn); if (memo.has(k)) return memo.get(k)
+  if (d > 40 || memo.size > 200000) return 0
+  let best = turn === 'w' ? -2 : 2
+  for (const m of moves(b, turn)) {
+    const v = solve(apply(b, m), rule, turn === 'w' ? 'b' : 'w', memo, d + 1)
+    if (turn === 'w' ? v > best : v < best) best = v
+    if (best === (turn === 'w' ? 1 : -1)) break
+  }
+  memo.set(k, best); return best
+}
+export function hintMove(b, rule) {
+  const ms = moves(b, 'w')
+  if ([...b.values()].every(p => p.t === 'p')) {
+    const memo = new Map()
+    const win = ms.find(m => solve(apply(b, m), rule, 'b', memo) === 1)
+    if (win) return win
+  }
+  let best = null, top = -1e9
+  for (const m of ms) { const v = -search(apply(b, m), rule, 'b', 3, -1e9, 1e9); if (v > top) { top = v; best = m } }
+  return best
+}

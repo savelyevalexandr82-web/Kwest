@@ -11,6 +11,10 @@ days.forEach((d, di) => d.steps.forEach((t, i) => {
   const id = `${di + 1}.${i + 1} ${t.title}`
   if (t.t !== 'demo') total++
   try {
+    if (['move','line','play','demo'].includes(t.t) && t.pos) {
+      const f = position(Chess, t.pos).fen().split(' '); f[1] = f[1] === 'w' ? 'b' : 'w'; f[3] = '-'
+      try { if (new Chess(f.join(' ')).isCheck()) err(id, 'король стороны, которая не ходит, под шахом') } catch (e) {}
+    }
     if (t.t === 'demo') {
       const ch = position(Chess, t.pos)
       for (const s of t.steps) { if (s.fen) ch.load(position(Chess, s.fen).fen()); if (s.m && !ch.move(s.m)) err(id, 'ход ' + s.m) }

@@ -1,5 +1,6 @@
-// «Огоньки», авторский вальс для музыкальной шкатулки. Все тембры синтезируются на устройстве.
-let context, bus, timer, tick=0, next=0, scene='intro', active=false
+// «Огоньки», авторский вальс для музыкальной шкатулки, и народные новогодние мелодии (общественное достояние).
+// Все тембры синтезируются на устройстве. Главы звучат по-разному: score.track(номер главы).
+let context, bus, timer, tick=0, next=0, scene='intro', active=false, cur=-1
 const freq=n=>440*2**((n-69)/12)
 const harmony=[[48,55,64],[43,55,62],[45,52,60],[41,53,60],[50,57,65],[43,53,62],[48,55,64],[43,55,59],
  [45,52,60],[40,52,59],[41,48,57],[48,55,64],[50,57,65],[43,53,62],[48,55,64],[48,55,64]]
@@ -15,10 +16,36 @@ function note(f,t,d,v,wave='sine',attack=.008){
   g.gain.exponentialRampToValueAtTime(.00001,t+d)
   o.start(t); o.stop(t+d+.03)
 }
+// Мелодия: [нота MIDI или 0 — пауза, длительность в восьмых]. bar — восьмых в такте, chords — бас по тактам.
+const C=48,D=50,E=52,F=53,G=43,A=45,Bb=46
+const songs=[
+ { step:.2, bar:8, chords:[C,C,C,C,F,C,G,G,C,C,C,C,F,C,G,C], // Jingle Bells
+   mel:[[76,2],[76,2],[76,4],[76,2],[76,2],[76,4],[76,2],[79,2],[72,3],[74,1],[76,8],[77,2],[77,2],[77,3],[77,1],[77,2],[76,2],[76,2],[76,1],[76,1],[76,2],[74,2],[74,2],[76,2],[74,4],[79,4],
+        [76,2],[76,2],[76,4],[76,2],[76,2],[76,4],[76,2],[79,2],[72,3],[74,1],[76,8],[77,2],[77,2],[77,3],[77,1],[77,2],[76,2],[76,2],[76,1],[76,1],[79,2],[79,2],[77,2],[74,2],[72,8]] },
+ { step:.24, bar:6, chords:[C,C,F,D,G,E,A,F,C], // We Wish You a Merry Christmas
+   mel:[[0,4],[67,2],[72,2],[72,1],[74,1],[72,1],[71,1],[69,2],[69,2],[69,2],[74,2],[74,1],[76,1],[74,1],[72,1],[71,2],[67,2],[67,2],[76,2],[76,1],[77,1],[76,1],[74,1],[72,2],[69,2],[67,1],[67,1],[69,2],[74,2],[71,2],[72,6]] },
+ { step:.22, bar:8, chords:[C,C,G,C,C,C,G,C], // Deck the Halls
+   mel:[[79,3],[77,1],[76,2],[74,2],[72,2],[74,2],[76,2],[72,2],[74,1],[76,1],[77,1],[74,1],[76,3],[74,1],[72,2],[71,2],[72,4],
+        [79,3],[77,1],[76,2],[74,2],[72,2],[74,2],[76,2],[72,2],[74,1],[76,1],[77,1],[74,1],[76,3],[74,1],[72,2],[71,2],[72,4]] },
+ { step:.2, bar:6, minor:true, chords:[G,G,G,G,Bb,Bb,F,G], // Щедрик
+   mel:[[70,2],[69,1],[70,1],[67,2],[70,2],[69,1],[70,1],[67,2],[70,2],[69,1],[70,1],[67,2],[70,2],[69,1],[70,1],[67,2],
+        [74,2],[72,1],[74,1],[70,2],[74,2],[72,1],[74,1],[70,2],[72,2],[70,1],[72,1],[69,2],[70,2],[69,1],[70,1],[67,2]] }
+].map(x=>{const at=[];let k=0;for(const [n,d] of x.mel){at[k]=[n,d];k+=d}return {...x,at,len:k}})
+function playSong(t,now){
+  while(next<now+.22){
+    const k=tick%t.len, bar=Math.floor(k/t.bar), j=k%t.bar, root=t.chords[bar%t.chords.length], m=t.at[k]
+    if(!j){note(freq(root-12),next,t.step*t.bar*.9,.06,'triangle',.05)}
+    if(j===Math.floor(t.bar/2)||(t.bar===6&&j===4)){const third=t.minor?3:4;for(const x of [root+third,root+7])note(freq(x+12),next,.6,.02,'triangle',.012)}
+    if(m&&m[0]){const f=freq(m[0]);note(f,next,Math.max(.35,t.step*m[1]*1.1),.05);note(f*2.002,next,.5,.01)}
+    if(j===t.bar-1&&bar%2)for(let v=0;v<3;v++)note(4600+v*480,next+.013*v,.08,.002)
+    next+=t.step; tick++
+  }
+}
 function play(){
   if(!active||document.hidden||context.state!=='running') return
   const now=context.currentTime
   if(next<now-.2)next=now+.04
+  if(cur>=0)return playSong(songs[cur],now)
   while(next<now+.22){
     let bar=Math.floor(tick/6)%16,j=tick%6,cycle=Math.floor(tick/96)%3
     let [bass,a,b]=harmony[bar], n=tune[bar][j],key=cycle===2?5:0
@@ -39,6 +66,8 @@ function volume(){
 }
 export const score={
  scene(k){scene=k;volume()},
+ // n<0 — вальс «Огоньки» (карта, начало), иначе мелодия главы
+ track(n){const t=n<0?-1:n%songs.length;if(t!==cur){cur=t;tick=0}},
  enable(v){
    active=v
    if(!v){volume();return}
