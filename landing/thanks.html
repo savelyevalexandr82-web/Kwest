@@ -1,0 +1,75 @@
+<!-- Страница «Спасибо за покупку». Вставить целиком в блок T123 на отдельной странице Тильды (например /spasibo).
+     Эту страницу указывают в Робокассе как Success URL (метод GET). По сумме оплаты она отправляет покупателя к нужному продукту. -->
+<div class="ty" id="ty">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+.ty{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 18px;background:radial-gradient(900px 500px at 50% 0%,#1b3a63,transparent 70%),#0b1a30;color:#f4efe4;font:500 17px/1.55 Manrope,Arial,sans-serif;letter-spacing:normal;text-align:center}
+.ty *{box-sizing:border-box}
+.ty-card{width:100%;max-width:520px;padding:38px 28px;border-radius:28px;background:#12253f;border:1px solid #f2c46d55;box-shadow:0 30px 70px #0009}
+.ty-ok{width:72px;height:72px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:#f2c46d22;border:2px solid #f2c46d}
+.ty h1{margin:0 0 10px;font:800 34px/1.15 'Playfair Display',Georgia,serif}
+.ty p{margin:0 0 22px;color:#b9c4d6}
+.ty-btns{display:grid;gap:12px}
+.ty a.ty-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 22px;border-radius:999px;font:800 17px/1.2 Manrope,Arial,sans-serif;text-decoration:none}
+.ty a.ty-main{background:linear-gradient(180deg,#ffe3a1,#f2b84f);color:#2a1a05;box-shadow:0 5px 0 #b9741f}
+.ty a.ty-ghost{background:#ffffff12;color:#f4efe4;border:1px solid #ffffff33}
+.ty small{display:block;margin-top:18px;color:#8ea0ba;font-size:14px}
+.ty small a{color:#f2c46d}
+.ty-bar{height:4px;margin:0 0 22px;border-radius:4px;background:#ffffff14;overflow:hidden}
+.ty-bar i{display:block;height:100%;width:0;background:#f2c46d;transition:width linear}
+</style>
+<div class="ty-card">
+  <div class="ty-ok"><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8" fill="none" stroke="#f2c46d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <h1 id="ty-h">Спасибо за покупку!</h1>
+  <p id="ty-p">Оплата прошла успешно. Выберите, куда перейти:</p>
+  <div class="ty-bar" id="ty-bar" hidden><i></i></div>
+  <div class="ty-btns" id="ty-btns">
+    <a class="ty-btn ty-main" data-to="quest" href="#">Тайна 64 клеток — открыть квест</a>
+    <a class="ty-btn ty-ghost" data-to="traps" href="#">Ловушки, которые работают — открыть курс</a>
+  </div>
+  <small>Что-то пошло не так? <a href="https://t.me/alex_savelievv" target="_blank" rel="noopener">Напишите в Telegram</a> — поможем.</small>
+</div>
+<script>
+(function(){
+  /* ===== НАСТРОЙКИ ===== */
+  var LINKS = {
+    traps: "",  /* адрес курса «Ловушки, которые работают» — тот, что сейчас стоит в Робокассе как Success URL */
+    quest: ""   /* адрес страницы с квестом «Тайна 64 клеток» */
+  };
+  var TG = "https://t.me/alex_savelievv";
+  /* Сумма оплаты → продукт */
+  var BY_SUM = { 990: "traps", 1490: "quest", 2990: "coach" };
+  /* ===================== */
+
+  var root = document.getElementById("ty"); if (!root) return;
+  function goal(id, t){ try { if (window.Tilda && Tilda.sendEventToStatistics) Tilda.sendEventToStatistics("/tilda/spasibo/" + id + "/", t) } catch (e) {} }
+  var q = new URLSearchParams(location.search);
+  var sum = Math.round(parseFloat(q.get("OutSum") || q.get("outsum") || q.get("out_summ") || "0"));
+  var kind = BY_SUM[sum] || "";
+  var h = document.getElementById("ty-h"), p = document.getElementById("ty-p"), btns = document.getElementById("ty-btns"), bar = document.getElementById("ty-bar");
+  btns.querySelectorAll("[data-to]").forEach(function(a){ var u = LINKS[a.dataset.to]; if (u) a.href = u; else a.remove() });
+  function go(url, sec){
+    bar.hidden = false; var i = bar.firstElementChild;
+    requestAnimationFrame(function(){ i.style.transitionDuration = sec + "s"; i.style.width = "100%" });
+    setTimeout(function(){ location.href = url }, sec * 1000);
+  }
+  goal("view_" + (kind || "unknown"), "Спасибо: " + (kind || "сумма " + sum));
+  if (kind === "traps" && LINKS.traps) {
+    h.textContent = "Спасибо! Курс ваш";
+    p.textContent = "Открываем «Ловушки, которые работают»…";
+    btns.innerHTML = '<a class="ty-btn ty-main" href="' + LINKS.traps + '">Открыть курс сейчас</a>';
+    go(LINKS.traps, 2);
+  } else if (kind === "quest" && LINKS.quest) {
+    h.textContent = "Расследование начинается!";
+    p.textContent = "Сохраните ссылку на квест — по ней вы сможете вернуться в любой момент. Открываем «Тайну 64 клеток»…";
+    btns.innerHTML = '<a class="ty-btn ty-main" href="' + LINKS.quest + '">Открыть квест сейчас</a>';
+    go(LINKS.quest, 4);
+  } else if (kind === "coach" && LINKS.quest) {
+    h.textContent = "Расследование начинается!";
+    p.textContent = "В ваш тариф входит занятие с тренером. Напишите в Telegram, чтобы выбрать удобное время, а квест можно начать уже сейчас.";
+    btns.innerHTML = '<a class="ty-btn ty-main" href="' + LINKS.quest + '">Открыть квест</a><a class="ty-btn ty-ghost" href="' + TG + '" target="_blank" rel="noopener">Записаться на занятие в Telegram</a>';
+  }
+})();
+</script>
+</div>
